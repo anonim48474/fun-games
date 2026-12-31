@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="fun.games" />
   <title>fun.games</title>
@@ -10,10 +10,11 @@
 </head>
 <body>
   <div id="sky" aria-hidden="true"></div>
-  <canvas id="fx"></canvas>
+  <canvas id="fx" aria-hidden="true"></canvas>
+
   <div class="shell">
     <header class="bar">
-      <button class="brand" id="homeBtn"><span>fun</span>.games</button>
+      <button class="brand" id="homeBtn" type="button"><span>fun</span>.games</button>
       <div class="hud">
         <button class="chip" id="soundBtn" type="button">SFX: ON</button>
         <div class="pill">★ <strong id="stars">250</strong></div>
@@ -21,6 +22,7 @@
     </header>
     <main id="view"></main>
   </div>
+
   <script type="module" src="./app.js"></script>
 </body>
 </html>
@@ -37,7 +39,6 @@
   --gold: #f59e0b;
   --gold-dark: #b45309;
   --mint: #10b981;
-  --red: #ef4444;
   --shadow: 0 14px 34px rgba(15, 23, 42, 0.14);
 }
 
@@ -473,171 +474,48 @@ html, body {
   background: #fdf2f8;
   color: var(--pink-dark);
 }
-const STORAGE_KEY = "fun_games_v2";
 
-const defaultState = {
-  stars: 250,
-  sfx: true,
-  beastSpent: 0,
-  beastQty: {},
-  discovered: ["Water", "Sand", "Fire", "Sprout"],
-  bestDash: 0,
-  bestReflex: 0
-};
-
-export function loadState() {
-  try {
-    const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-    return {
-      ...defaultState,
-      ...raw,
-      beastQty: { ...(raw.beastQty || {}) },
-      discovered: Array.isArray(raw.discovered) && raw.discovered.length
-        ? raw.discovered
-        : [...defaultState.discovered]
-    };
-  } catch {
-    return { ...defaultState, beastQty: {}, discovered: [...defaultState.discovered] };
-  }
+.arena {
+  margin-top: 14px;
+  height: 220px;
+  border-radius: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 20px;
+  color: #ffffff;
+  font-size: clamp(22px, 4vw, 32px);
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: var(--shadow);
 }
 
-export function saveState(state) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+.cards {
+  margin-top: 14px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
 }
 
-let audioCtx = null;
-function ensureAudio() {
-  if (!audioCtx) {
-    const Ctx = window.AudioContext || window.webkitAudioContext;
-    if (Ctx) audioCtx = new Ctx();
-  }
-  if (audioCtx && audioCtx.state === "suspended") {
-    audioCtx.resume().catch(() => {});
-  }
-  return audioCtx;
+.card {
+  height: 76px;
+  border: 2px solid var(--line);
+  border-radius: 18px;
+  background: #f8fafc;
+  font-size: 28px;
+  font-weight: 900;
+  cursor: pointer;
 }
 
-export function playTone(state, freq = 520, duration = 0.08, type = "triangle", gainPeak = 0.08) {
-  if (!state.sfx) return;
-  const ctx = ensureAudio();
-  if (!ctx) return;
-
-  const now = ctx.currentTime;
-  const osc = ctx.createOscillator();
-  const gain = ctx.createGain();
-  osc.type = type;
-  osc.frequency.setValueAtTime(freq, now);
-  osc.frequency.exponentialRampToValueAtTime(Math.max(90, freq * 1.35), now + duration);
-
-  gain.gain.setValueAtTime(0.0001, now);
-  gain.gain.linearRampToValueAtTime(gainPeak, now + 0.012);
-  gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-
-  osc.connect(gain);
-  gain.connect(ctx.destination);
-  osc.start(now);
-  osc.stop(now + duration + 0.02);
+.card.open {
+  background: #eff6ff;
+  border-color: var(--blue);
 }
 
-export function playFanfare(state) {
-  [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
-    setTimeout(() => playTone(state, f, 0.14, "sine", 0.09), i * 65);
-  });
-}
-
-export function mountClouds() {
-  const sky = document.getElementById("sky");
-  if (!sky || sky.childElementCount > 0) return;
-
-  const specs = [
-    { top: "6%", w: 180, h: 48, dur: 52, delay: -12, op: 0.92 },
-    { top: "18%", w: 240, h: 62, dur: 68, delay: -34, op: 0.8 },
-    { top: "36%", w: 145, h: 38, dur: 46, delay: -8, op: 0.72 },
-    { top: "58%", w: 220, h: 56, dur: 74, delay: -48, op: 0.65 },
-    { top: "78%", w: 165, h: 44, dur: 58, delay: -22, op: 0.58 }
-  ];
-
-  specs.forEach((s) => {
-    const el = document.createElement("div");
-    el.className = "cloud";
-    el.style.top = s.top;
-    el.style.width = `${s.w}px`;
-    el.style.height = `${s.h}px`;
-    el.style.opacity = String(s.op);
-    el.style.animationDuration = `${s.dur}s`;
-    el.style.animationDelay = `${s.delay}s`;
-    sky.appendChild(el);
-  });
-}
-
-const particles = [];
-let fxCanvas = null;
-let fxCtx = null;
-let fxLoopStarted = false;
-
-function ensureFxCanvas() {
-  if (!fxCanvas) {
-    fxCanvas = document.getElementById("fx");
-    if (!fxCanvas) return null;
-    fxCtx = fxCanvas.getContext("2d");
-    const resize = () => {
-      fxCanvas.width = window.innerWidth;
-      fxCanvas.height = window.innerHeight;
-    };
-    resize();
-    window.addEventListener("resize", resize);
-  }
-  if (!fxLoopStarted && fxCtx) {
-    fxLoopStarted = true;
-    const tick = () => {
-      fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
-      for (let i = particles.length - 1; i >= 0; i--) {
-        const p = particles[i];
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vy += 0.22;
-        p.life -= 0.022;
-        if (p.life <= 0) {
-          particles.splice(i, 1);
-          continue;
-        }
-        fxCtx.globalAlpha = Math.max(0, p.life);
-        fxCtx.fillStyle = p.color;
-        fxCtx.beginPath();
-        fxCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        fxCtx.fill();
-      }
-      fxCtx.globalAlpha = 1;
-      requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
-  }
-  return fxCtx;
-}
-
-export function burstConfetti(x, y, count = 24) {
-  ensureFxCanvas();
-  const palette = ["#f472b6", "#38bdf8", "#facc15", "#4ade80", "#a78bfa"];
-  const px = typeof x === "number" ? x : window.innerWidth * 0.5;
-  const py = typeof y === "number" ? y : window.innerHeight * 0.35;
-
-  for (let i = 0; i < count; i++) {
-    const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
-    const speed = 2.5 + Math.random() * 6.5;
-    particles.push({
-      x: px,
-      y: py,
-      vx: Math.cos(angle) * speed,
-      vy: Math.sin(angle) * speed - 3.2,
-      r: 3.5 + Math.random() * 4.5,
-      color: palette[i % palette.length],
-      life: 1
-    });
-  }
-}
-
-export function formatMoney(n) {
-  return "$" + Math.max(0, Math.round(n)).toLocaleString("en-US");
+.card.done {
+  background: #dcfce7;
+  border-color: var(--mint);
 }
 const STORAGE_KEY = "fun_games_v2";
 
@@ -648,7 +526,9 @@ const defaultState = {
   beastQty: {},
   discovered: ["Water", "Sand", "Fire", "Sprout"],
   bestDash: 0,
-  bestReflex: 0
+  bestReflex: 0,
+  powerLv: 1,
+  autoLv: 0
 };
 
 export function loadState() {
@@ -1613,7 +1493,8 @@ export function renderArcade(ctx) {
 
     body.innerHTML = `
       <div class="hud">
-        <div>Last: <strong>${lastReflex !== null ? `${lastReflex} ms` : "-"}</strong></div> <div>Best: <strong>${state.bestReflex ? `${state.bestReflex} ms` : "-"}</strong></div>
+        <div>Last: <strong>${lastReflex !== null ? `${lastReflex} ms` : "-"}</strong></div>
+        <div>Best: <strong>${state.bestReflex ? `${state.bestReflex} ms` : "-"}</strong></div>
       </div>
       <div class="arena" id="refArena" style="background:${colorMap[reflexPhase]};">${labelMap[reflexPhase]}</div>
     `;
@@ -1699,4 +1580,150 @@ export function renderArcade(ctx) {
         playTone(state, 500 + idx * 15, 0.05, "triangle", 0.05);
         flipped.push({ idx, sym, btn });
 
-        if (flipped.length === 2
+        if (flipped.length === 2) {
+          moves++;
+          const [a, b] = flipped;
+          flipped = [];
+          if (a.sym === b.sym) {
+            a.btn.dataset.matched = "1";
+            b.btn.dataset.matched = "1";
+            a.btn.classList.add("done");
+            b.btn.classList.add("done");
+            matched++;
+            state.stars += 10;
+            saveState(state);
+            onHud();
+            burstConfetti(e.clientX, e.clientY, 16);
+            if (matched === 8) {
+              state.stars += 50;
+              saveState(state);
+              onHud();
+              playFanfare(state);
+              burstConfetti(window.innerWidth * 0.5, window.innerHeight * 0.35, 44);
+            }
+            paintMemory();
+          } else {
+            lockBoard = true;
+            setTimeout(() => {
+              a.btn.classList.remove("open");
+              b.btn.classList.remove("open");
+              a.btn.textContent = "?";
+              b.btn.textContent = "?";
+              lockBoard = false;
+              paintMemory();
+            }, 620);
+          }
+        }
+      });
+
+      grid.appendChild(btn);
+    });
+  }
+
+  container.querySelectorAll("[data-tab]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      tab = btn.dataset.tab;
+      playTone(state, 580, 0.06, "sine", 0.06);
+      paint();
+    });
+  });
+
+  container.querySelector("#arBack").addEventListener("click", () => {
+    clearTimers();
+    onBack();
+  });
+
+  paint();
+  return clearTimers;
+}
+import { loadState, mountClouds, playTone, saveState } from "./engine.js";
+import { renderArcade } from "./games/arcade.js";
+import { renderBeast } from "./games/beast.js";
+import { renderCraft } from "./games/craft.js";
+import { renderDash } from "./games/dash.js";
+import { renderGeo } from "./games/geo.js";
+
+const state = loadState();
+let cleanupActive = null;
+
+const GAMES = [
+  { id: "beast", emoji: "🤑", title: "Spend MrBeast", sub: "Wreck a $1B budget", badge: "ABSURD", render: renderBeast },
+  { id: "craft", emoji: "🏝️", title: "Island Craft", sub: "Mix elements & islands", badge: "MIX", render: renderCraft },
+  { id: "geo", emoji: "🌍", title: "GeoGuessr", sub: "Clue-based world pins", badge: "TRAVEL", render: renderGeo },
+  { id: "dash", emoji: "📐", title: "Dash Jump", sub: "Spikes, pads & speed", badge: "ARCADE", render: renderDash },
+  { id: "arcade", emoji: "🕹️", title: "Arcade Pack", sub: "Clicker, Reflex & Match", badge: "3-IN-1", render: renderArcade }
+];
+
+const view = document.getElementById("view");
+const starsEl = document.getElementById("stars");
+const soundBtn = document.getElementById("soundBtn");
+const homeBtn = document.getElementById("homeBtn");
+
+function updateHud() {
+  starsEl.textContent = String(state.stars);
+  soundBtn.textContent = `SFX: ${state.sfx ? "ON" : "OFF"}`;
+}
+
+function runCleanup() {
+  if (typeof cleanupActive === "function") {
+    cleanupActive();
+    cleanupActive = null;
+  }
+}
+
+function showHub() {
+  runCleanup();
+  updateHud();
+
+  view.innerHTML = `
+    <section class="menu-hero">
+      <div>
+        <h1>Playful mini-games for iPad &amp; web</h1>
+        <p>Pick a card, chase stars, and keep everything saved locally.</p>
+      </div>
+      <div class="pill">Best Dash: <strong>${state.bestDash || 0}</strong></div>
+    </section>
+    <section class="hub-grid" id="hubGrid"></section>
+  `;
+
+  const grid = view.querySelector("#hubGrid");
+  GAMES.forEach((g) => {
+    const tile = document.createElement("button");
+    tile.type = "button";
+    tile.className = "game-tile";
+    tile.innerHTML = `
+      <span class="badge">${g.badge}</span>
+      <span class="ico">${g.emoji}</span>
+      <div class="title">${g.title}</div>
+      <div class="sub">${g.sub}</div>
+    `;
+    tile.addEventListener("click", () => openGame(g));
+    grid.appendChild(tile);
+  });
+}
+
+function openGame(game) {
+  runCleanup();
+  playTone(state, 560, 0.06, "triangle", 0.06);
+  view.innerHTML = "";
+  const maybeCleanup = game.render({
+    container: view,
+    state,
+    onHud: updateHud,
+    onBack: showHub
+  });
+  if (typeof maybeCleanup === "function") cleanupActive = maybeCleanup;
+}
+
+soundBtn.addEventListener("click", () => {
+  state.sfx = !state.sfx;
+  saveState(state);
+  updateHud();
+  if (state.sfx) playTone(state, 640, 0.08, "sine", 0.07);
+});
+
+homeBtn.addEventListener("click", showHub);
+
+mountClouds();
+updateHud();
+showHub();
