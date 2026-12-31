@@ -1,233 +1,435 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="fun.games" />
-  <title>fun.games — Oyun Merkezi</title>
+  <title>fun.games — Playful Arcade</title>
   <style>
-    :root { --card: rgba(15,23,42,.82); --card-2:#1e293b; --text:#f8fafc; --muted:#cbd5e1; --yellow:#facc15; --green:#4ade80; --red:#fb7185; }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
-    body { margin:0; font-family:-apple-system,sans-serif; color:var(--text); min-height:100vh; padding:16px; background:linear-gradient(180deg,#0ea5e9,#38bdf8 50%,#bae6fd); overflow-x:hidden; }
+    :root { --ink:#111827; --muted:#4b5563; --card:rgba(255,255,255,.92); --line:#e5e7eb; --pop:#2563eb; --pink:#ec4899; --gold:#f59e0b; --mint:#10b981; --coral:#ef4444; }
+    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; user-select:none; }
+    body { margin:0; font-family:"Fredoka","Nunito",-apple-system,sans-serif; color:var(--ink); min-height:100vh; padding:16px; background:linear-gradient(180deg,#38bdf8 0%,#7dd3fc 52%,#e0f2fe 100%); overflow-x:hidden; }
     .sky { position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden; }
-    .cloud { position:absolute; background:rgba(255,255,255,.85); border-radius:999px; animation:drift linear infinite; }
-    .c1 { width:160px; height:44px; top:10%; left:-180px; animation-duration:46s; }
-    .c2 { width:210px; height:56px; top:30%; left:-240px; animation-duration:62s; animation-delay:-18s; opacity:.7; }
-    .c3 { width:140px; height:40px; top:65%; left:-160px; animation-duration:52s; animation-delay:-28s; opacity:.6; }
-    @keyframes drift { from { transform:translateX(0); } to { transform:translateX(calc(100vw + 320px)); } }
-    .wrap { position:relative; z-index:1; max-width:860px; margin:0 auto; }
-    header { display:flex; justify-content:space-between; align-items:center; background:var(--card); padding:14px 20px; border-radius:20px; margin-bottom:16px; flex-wrap:wrap; gap:10px; }
-    .logo { font-size:26px; font-weight:900; cursor:pointer; }
-    .logo span { color:var(--yellow); }
-    .wallet { background:rgba(250,204,21,.2); color:var(--yellow); padding:8px 14px; border-radius:14px; font-weight:800; }
-    .btn-home { background:var(--card-2); color:#fff; border:0; padding:8px 14px; border-radius:12px; font-weight:700; display:none; }
-    .menu-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(145px,1fr)); gap:12px; }
-    .game-card { background:var(--card); border:1px solid rgba(255,255,255,.2); border-radius:18px; padding:16px 10px; text-align:center; cursor:pointer; }
-    .game-card .emoji { font-size:36px; display:block; margin-bottom:6px; }
-    .game-card .title { font-weight:800; font-size:15px; }
-    .panel { display:none; background:var(--card); border-radius:22px; padding:20px; text-align:center; }
-    .panel.active { display:block; }
-    .stats { display:flex; justify-content:center; gap:14px; margin:12px 0; font-weight:700; flex-wrap:wrap; color:var(--muted); }
-    .stats b { color:#fff; }
-    button.action { background:linear-gradient(135deg,#facc15,#fb923c); color:#0f172a; border:0; border-radius:12px; padding:10px 18px; font-size:15px; font-weight:800; margin:4px; }
-    button.action:disabled { opacity:.4; }
-    .click-btn { width:100%; max-width:300px; height:130px; border-radius:24px; background:linear-gradient(135deg,#ec4899,#8b5cf6); color:#fff; font-size:22px; font-weight:900; border:0; margin-bottom:14px; }
-    .grid2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:10px; margin-top:10px; }
-    .box { background:rgba(2,6,23,.45); padding:12px; border-radius:14px; }
-    .mole-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; max-width:300px; margin:12px auto; }
-    .hole { height:84px; background:#020617; border-radius:16px; display:flex; align-items:center; justify-content:center; font-size:38px; border:2px solid #334155; }
-    .num-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; max-width:340px; margin:12px auto; }
-    .num-btn { height:50px; border-radius:10px; border:0; background:var(--card-2); color:#fff; font-size:18px; font-weight:800; }
-    .num-btn.done { background:#14532d; opacity:.4; }
-    .reflex-box { width:100%; height:190px; border-radius:20px; display:flex; align-items:center; justify-content:center; font-size:22px; font-weight:900; background:var(--red); color:#0f172a; }
-    .reflex-box.wait { background:var(--yellow); }
-    .reflex-box.ready { background:var(--green); }
-    .mem-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; max-width:340px; margin:12px auto; }
-    .mem-card { height:68px; border-radius:12px; background:#334155; color:#fff; font-size:26px; border:0; font-weight:800; }
-    .mem-card.open,.mem-card.matched { background:#e2e8f0; color:#0f172a; }
-    .elem-chip { background:#1e293b; border:1px solid rgba(255,255,255,.25); color:#fff; padding:9px 13px; border-radius:12px; font-weight:800; margin:4px; }
-    .elem-chip.sel { border-color:var(--yellow); background:#0369a1; }
-    #gdCanvas { width:100%; max-width:720px; height:220px; border-radius:16px; background:#020617; border:2px solid rgba(255,255,255,.2); display:block; margin:0 auto; }
+    .cloud { position:absolute; background:#fff; border-radius:999px; box-shadow:0 12px 30px rgba(255,255,255,.45); animation:drift linear infinite; }
+    .cloud::before,.cloud::after { content:""; position:absolute; background:#fff; border-radius:999px; }
+    .cloud::before { width:56%; height:145%; top:-58%; left:16%; }
+    .cloud::after { width:44%; height:120%; top:-38%; right:14%; }
+    .c1 { width:170px; height:46px; top:7%; left:-220px; animation-duration:44s; }
+    .c2 { width:230px; height:58px; top:26%; left:-280px; animation-duration:64s; animation-delay:-20s; opacity:.85; }
+    .c3 { width:140px; height:38px; top:62%; left:-180px; animation-duration:52s; animation-delay:-32s; opacity:.75; }
+    @keyframes drift { from{transform:translateX(0)} to{transform:translateX(calc(100vw + 340px))} }
+    .wrap { position:relative; z-index:1; max-width:920px; margin:0 auto; }
+    .topbar { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; background:var(--card); border:3px solid #fff; border-radius:26px; padding:14px 20px; box-shadow:0 14px 30px rgba(14,116,144,.18); margin-bottom:18px; }
+    .brand { font-size:28px; font-weight:900; letter-spacing:-.5px; cursor:pointer; display:flex; align-items:center; gap:8px; }
+    .brand span { color:var(--pink); }
+    .pill { background:#fef3c7; color:#92400e; border:2px solid #fde68a; border-radius:999px; padding:8px 14px; font-weight:800; }
+    .btn { border:0; border-radius:16px; padding:11px 18px; font-weight:800; font-size:15px; cursor:pointer; transition:transform .1s ease, box-shadow .1s ease; }
+    .btn:active { transform:translateY(2px); }
+    .btn-primary { background:var(--pop); color:#fff; box-shadow:0 5px 0 #1d4ed8; }
+    .btn-pink { background:var(--pink); color:#fff; box-shadow:0 5px 0 #be185d; }
+    .btn-gold { background:var(--gold); color:#111827; box-shadow:0 5px 0 #b45309; }
+    .btn-ghost { background:#f3f4f6; color:var(--ink); box-shadow:0 4px 0 #d1d5db; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(168px,1fr)); gap:14px; }
+    .tile { background:var(--card); border:3px solid #fff; border-radius:26px; padding:18px 14px; text-align:center; cursor:pointer; box-shadow:0 12px 24px rgba(14,116,144,.16); transition:transform .14s ease; }
+    .tile:hover { transform:translateY(-4px) rotate(-1deg); }
+    .tile .ico { font-size:42px; display:block; margin-bottom:8px; }
+    .tile .name { font-weight:900; font-size:16px; }
+    .tile .tag { display:inline-block; margin-top:6px; font-size:11px; font-weight:800; background:#e0f2fe; color:#0369a1; padding:3px 9px; border-radius:999px; }
+    .stage { display:none; background:var(--card); border:3px solid #fff; border-radius:28px; padding:22px; box-shadow:0 16px 34px rgba(14,116,144,.2); text-align:center; }
+    .stage.active { display:block; }
+    .hud { display:flex; justify-content:center; gap:12px; flex-wrap:wrap; margin:12px 0 18px; }
+    .hud div { background:#f8fafc; border:2px solid var(--line); border-radius:14px; padding:8px 14px; font-weight:800; }
+    .shop-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:12px; margin-top:14px; }
+    .item { background:#fff; border:2px solid var(--line); border-radius:20px; padding:14px; box-shadow:0 6px 0 #e5e7eb; }
+    .item .e { font-size:34px; }
+    .chips { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin:14px 0; }
+    .chip { background:#fff; border:2px solid #cbd5e1; border-radius:999px; padding:9px 14px; font-weight:800; cursor:pointer; }
+    .chip.pick { border-color:var(--pink); background:#fdf2f8; color:#be185d; }
+    .arena { width:100%; height:210px; border-radius:22px; display:flex; align-items:center; justify-content:center; font-size:24px; font-weight:900; color:#fff; cursor:pointer; }
+    .holes { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; max-width:320px; margin:12px auto; }
+    .hole { height:84px; background:#fef3c7; border:3px solid #f59e0b; border-radius:20px; display:flex; align-items:center; justify-content:center; font-size:38px; cursor:pointer; }
+    .cards { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; max-width:360px; margin:12px auto; }
+    .card { height:72px; border-radius:18px; border:3px solid #fff; background:#38bdf8; color:#fff; font-size:28px; font-weight:900; cursor:pointer; }
+    .card.open,.card.done { background:#fef9c3; color:#111827; border-color:#facc15; }
+    #dashCanvas { width:100%; max-width:760px; height:220px; border-radius:22px; border:3px solid #1e293b; background:#0f172a; display:block; margin:0 auto; cursor:pointer; }
   </style>
 </head>
 <body>
   <div class="sky"><div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div></div>
   <div class="wrap">
-    <header>
-      <div class="logo" onclick="goHome()">fun<span>.games</span> ☁️</div>
-      <div style="display:flex;gap:8px;align-items:center;">
-        <button class="btn-home" id="homeBtn" onclick="goHome()">← Menü</button>
-        <div class="wallet">⭐ <span id="wallet">50</span></div>
+    <div class="topbar">
+      <div class="brand" onclick="goMenu()">☁️ fun<span>.games</span></div>
+      <div style="display:flex;gap:10px;align-items:center;">
+        <button class="btn btn-ghost" id="backBtn" style="display:none" onclick="goMenu()">← Menu</button>
+        <div class="pill">⭐ <span id="stars">100</span></div>
       </div>
-    </header>
-    <div id="menu" class="menu-grid">
-      <div class="game-card" onclick="openGame('mrbeast')"><span class="emoji">🤑</span><div class="title">MrBeast Parası</div></div>
-      <div class="game-card" onclick="openGame('craft')"><span class="emoji">🏝️</span><div class="title">Ada &amp; Element</div></div>
-      <div class="game-card" onclick="openGame('geo')"><span class="emoji">🌍</span><div class="title">GeoGuessr</div></div>
-      <div class="game-card" onclick="openGame('gd')"><span class="emoji">📐</span><div class="title">Geometry Dash</div></div>
-      <div class="game-card" onclick="openGame('clicker')"><span class="emoji">💎</span><div class="title">Mega Clicker</div></div>
-      <div class="game-card" onclick="openGame('mole')"><span class="emoji">🐹</span><div class="title">Köstebek Vur</div></div>
-      <div class="game-card" onclick="openGame('schulte')"><span class="emoji">🔢</span><div class="title">Sayı Avı</div></div>
-      <div class="game-card" onclick="openGame('reflex')"><span class="emoji">⚡</span><div class="title">Hızlı Refleks</div></div>
-      <div class="game-card" onclick="openGame('memory')"><span class="emoji">🧠</span><div class="title">Hafıza Kartları</div></div>
-      <div class="game-card" onclick="openGame('rps')"><span class="emoji">✂️</span><div class="title">Taş Kağıt Makas</div></div>
     </div>
-        <section id="mrbeast" class="panel">
+    <div class="grid" id="menu">
+      <div class="tile" onclick="openStage('beast')"><span class="ico">🤑</span><div class="name">Spend MrBeast</div><span class="tag">ABSURD</span></div>
+      <div class="tile" onclick="openStage('craft')"><span class="ico">🏝️</span><div class="name">Island Craft</div><span class="tag">MIX</span></div>
+      <div class="tile" onclick="openStage('geo')"><span class="ico">🌍</span><div class="name">GeoGuessr</div><span class="tag">TRAVEL</span></div>
+      <div class="tile" onclick="openStage('dash')"><span class="ico">📐</span><div class="name">Dash Jump</div><span class="tag">ARCADE</span></div>
+      <div class="tile" onclick="openStage('clicker')"><span class="ico">🍭</span><div class="name">Candy Clicker</div><span class="tag">UPGRADE</span></div>
+      <div class="tile" onclick="openStage('mole')"><span class="ico">🐹</span><div class="name">Bonk Moles</div><span class="tag">FAST</span></div>
+      <div class="tile" onclick="openStage('math')"><span class="ico">⚡</span><div class="name">Math Sprint</div><span class="tag">BRAIN</span></div>
+      <div class="tile" onclick="openStage('color')"><span class="ico">🎨</span><div class="name">Color Trick</div><span class="tag">REFLEX</span></div>
+      <div class="tile" onclick="openStage('memory')"><span class="ico">🃏</span><div class="name">Card Match</div><span class="tag">MEMORY</span></div>
+      <div class="tile" onclick="openStage('wheel')"><span class="ico">🎡</span><div class="name">Lucky Wheel</div><span class="tag">SPIN</span></div>
+    </div>
+        <section id="beast" class="stage">
       <h2>🤑 Spend MrBeast's Money</h2>
-      <div class="stats"><div>Kalan: <b id="mbLeft">$1,000,000,000</b></div><div>Harcanan: <b id="mbSpent">$0</b></div></div>
-      <button class="action" onclick="resetMB()">Sıfırla</button>
-      <div class="grid2" id="mbGrid"></div>
+      <div class="hud">
+        <div>Left: <b id="mbLeft">$1,000,000,000</b></div>
+        <div>Spent: <b id="mbSpent">$0</b></div>
+      </div>
+      <button class="btn btn-ghost" onclick="resetBeast()">Reset Wallet</button>
+      <div class="shop-grid" id="mbShop"></div>
     </section>
-    <section id="craft" class="panel">
-      <h2>🏝️ Ada &amp; Element Karıştır</h2>
-      <div class="stats"><div>Seçili: <b id="craftSel">-</b></div><div>Keşif: <b id="craftCount">4</b>/10</div></div>
-      <div id="craftMsg" style="font-weight:800;color:var(--yellow);margin:8px 0;">İki elemente dokun!</div>
-      <div id="elemPool"></div>
+
+    <section id="craft" class="stage">
+      <h2>🏝️ Island Craft</h2>
+      <p style="color:var(--muted);margin:0;">Tap two elements to mix (try Water + Sand = Island!).</p>
+      <div class="hud">
+        <div>Selected: <b id="crPick">None</b></div>
+        <div>Found: <b id="crCount">4</b>/10</div>
+      </div>
+      <div id="crMsg" style="font-size:20px;font-weight:900;color:var(--pop);margin:8px 0;">Mix something weird!</div>
+      <div class="chips" id="crPool"></div>
     </section>
-    <section id="geo" class="panel">
-      <h2>🌍 GeoGuessr Mini</h2>
-      <div class="stats"><div>Skor: <b id="geoScore">0</b></div><div>Tur: <b id="geoRound">1</b>/5</div></div>
-      <div class="box" style="max-width:480px;margin:0 auto 12px;"><div id="geoIcon" style="font-size:40px;">🗺️</div><div id="geoClue" style="font-weight:700;">-</div></div>
-      <div id="geoOpts"></div>
-      <div id="geoFb" style="margin-top:10px;font-weight:800;"></div>
+
+    <section id="geo" class="stage">
+      <h2>🌍 GeoGuessr Arcade</h2>
+      <div class="hud"><div>Score: <b id="gScore">0</b></div><div>Round: <b id="gRound">1</b>/5</div></div>
+      <div class="item" style="max-width:520px;margin:0 auto 14px;">
+        <div id="gPin" style="font-size:46px;">📍</div>
+        <div id="gClue" style="font-size:19px;font-weight:800;margin-top:6px;">Loading...</div>
+      </div>
+      <div class="chips" id="gOpts"></div>
+      <div id="gNote" style="font-weight:900;font-size:18px;margin-top:8px;"></div>
     </section>
-    <section id="gd" class="panel">
-      <h2>📐 Geometry Dash Mini</h2>
-      <div class="stats"><div>Skor: <b id="gdScore">0</b></div><div>Rekor: <b id="gdBest">0</b></div></div>
-      <canvas id="gdCanvas" width="720" height="220" onclick="jumpGD()"></canvas>
-      <button class="action" onclick="startGD()">Başlat</button>
-      <button class="action" onclick="jumpGD()">Zıpla</button>
-    </section>
-    <section id="clicker" class="panel">
-      <h2>💎 Mega Clicker</h2>
-      <div class="stats"><div>Güç: <b>+<span id="cPower">1</span></b></div><div>Combo: <b>x<span id="cCombo">1</span></b></div><div>Oto/sn: <b><span id="cAuto">0</span></b></div></div>
-      <button class="click-btn" onclick="tapClicker()">DOKUN! <div id="cGain" style="font-size:15px;">+1 ⭐</div></button>
-      <div class="grid2">
-        <div class="box"><b>Güçlü Tık (Sv. <span id="lvlPower">1</span>)</b><br><button class="action" id="btnPower" onclick="buyPower()">Al (<span id="costPower">25</span> ⭐)</button></div>
-        <div class="box"><b>Oto Tık (Sv. <span id="lvlAuto">0</span>)</b><br><button class="action" id="btnAuto" onclick="buyAuto()">Al (<span id="costAuto">50</span> ⭐)</button></div>
+
+    <section id="dash" class="stage">
+      <h2>📐 Dash Jump</h2>
+      <div class="hud"><div>Score: <b id="dScore">0</b></div><div>Best: <b id="dBest">0</b></div></div>
+      <canvas id="dashCanvas" width="760" height="220" onclick="jumpDash()"></canvas>
+      <div style="margin-top:12px;">
+        <button class="btn btn-primary" onclick="startDash()">Start Run</button>
+        <button class="btn btn-pink" onclick="jumpDash()">JUMP</button>
       </div>
     </section>
-    <section id="mole" class="panel">
-      <h2>🐹 Köstebek Vur</h2>
-      <div class="stats"><div>Süre: <b id="moleTime">20</b>s</div><div>Skor: <b id="moleScore">0</b></div></div>
-      <button class="action" onclick="startMole()">Başlat</button>
-      <div class="mole-grid" id="moleGrid"></div>
+
+    <section id="clicker" class="stage">
+      <h2>🍭 Candy Clicker</h2>
+      <div class="hud"><div>Power: <b>+<span id="cPow">1</span></b></div><div>Combo: <b>x<span id="cCombo">1</span></b></div><div>Auto/s: <b><span id="cAuto">0</span></b></div></div>
+      <button class="btn btn-pink" style="width:100%;max-width:320px;height:136px;font-size:24px;border-radius:28px;" onclick="tapCandy()">
+        TAP CANDY! <div id="cGain" style="font-size:15px;opacity:.95;">+1 ⭐</div>
+      </button>
+      <div class="shop-grid">
+        <div class="item"><b>Sugar Rush (Lv. <span id="lPow">1</span>)</b><br><button class="btn btn-gold" id="bPow" style="margin-top:8px;" onclick="buyPow()">Buy (<span id="pPow">25</span> ⭐)</button></div>
+        <div class="item"><b>Cookie Bot (Lv. <span id="lAuto">0</span>)</b><br><button class="btn btn-gold" id="bAuto" style="margin-top:8px;" onclick="buyAuto()">Buy (<span id="pAuto">50</span> ⭐)</button></div>
+      </div>
     </section>
-    <section id="schulte" class="panel">
-      <h2>🔢 Sayı Avı (1–25)</h2>
-      <div class="stats"><div>Sıradaki: <b id="schNext">1</b></div><div>Süre: <b id="schTime">0.0</b>s</div></div>
-      <button class="action" onclick="startSchulte()">Yeni Oyun</button>
-      <div class="num-grid" id="schGrid"></div>
+
+    <section id="mole" class="stage">
+      <h2>🐹 Bonk Moles</h2>
+      <div class="hud"><div>Time: <b id="mTime">20</b>s</div><div>Score: <b id="mScore">0</b></div></div>
+      <button class="btn btn-primary" onclick="startMole()">Start</button>
+      <div class="holes" id="mGrid"></div>
     </section>
-    <section id="reflex" class="panel">
-      <h2>⚡ Hızlı Refleks</h2>
-      <div id="reflexBox" class="reflex-box" onclick="handleReflex()">Başlamak için dokun</div>
-      <div class="stats"><div>Son: <b id="reflexMs">-</b></div><div>Rekor: <b id="bestReflex">-</b></div></div>
+
+    <section id="math" class="stage">
+      <h2>⚡ Math Sprint</h2>
+      <div class="hud"><div>Time: <b id="maTime">20</b>s</div><div>Score: <b id="maScore">0</b></div></div>
+      <button class="btn btn-primary" onclick="startMath()">Start</button>
+      <div id="maQ" style="font-size:36px;font-weight:900;margin:14px 0;">Ready?</div>
+      <div class="chips" id="maOpts"></div>
     </section>
-    <section id="memory" class="panel">
-      <h2>🧠 Hafıza Kartları</h2>
-      <div class="stats"><div>Hamle: <b id="mMoves">0</b></div><div>Eşleşen: <b id="mMatch">0</b>/8</div></div>
-      <button class="action" onclick="initMemory()">Karıştır</button>
-      <div class="mem-grid" id="memGrid"></div>
+
+    <section id="color" class="stage">
+      <h2>🎨 Color Trick</h2>
+      <p style="color:var(--muted);margin:0;">Tap the <b>INK COLOR</b>, not the word!</p>
+      <div class="hud"><div>Score: <b id="coScore">0</b></div></div>
+      <div id="coWord" style="font-size:44px;font-weight:900;margin:12px 0;">-</div>
+      <div class="chips" id="coBtns"></div>
     </section>
-    <section id="rps" class="panel">
-      <h2>✂️ Taş Kağıt Makas</h2>
-      <button class="action" onclick="playRPS('🪨')">🪨</button>
-      <button class="action" onclick="playRPS('📄')">📄</button>
-      <button class="action" onclick="playRPS('✂️')">✂️</button>
-      <div id="rpsResult" style="font-size:20px;font-weight:800;margin-top:12px;">Hamleni seç!</div>
+
+    <section id="memory" class="stage">
+      <h2>🃏 Card Match</h2>
+      <div class="hud"><div>Moves: <b id="meMoves">0</b></div><div>Pairs: <b id="mePairs">0</b>/8</div></div>
+      <button class="btn btn-ghost" onclick="initMem()">Shuffle</button>
+      <div class="cards" id="meGrid"></div>
+    </section>
+
+    <section id="wheel" class="stage">
+      <h2>🎡 Lucky Wheel</h2>
+      <p style="color:var(--muted);margin:0;">Cost: <b>10 ⭐</b> per spin</p>
+      <div id="wBox" style="font-size:32px;font-weight:900;background:#fef3c7;border:3px dashed var(--gold);border-radius:24px;padding:24px;max-width:300px;margin:14px auto;color:#92400e;">READY</div>
+      <button class="btn btn-gold" onclick="spinWheel()">SPIN!</button>
     </section>
   </div>
+    <script>
+    const S = {
+      stars: +(localStorage.getItem('fg_st') || 100),
+      pow: +(localStorage.getItem('fg_pw') || 1),
+      auto: +(localStorage.getItem('fg_au') || 0),
+      bestDash: +(localStorage.getItem('fg_db') || 0)
+    };
+    let combo = 1, comboTimer = null;
+    const save = () => {
+      localStorage.setItem('fg_st', S.stars);
+      localStorage.setItem('fg_pw', S.pow);
+      localStorage.setItem('fg_au', S.auto);
+      localStorage.setItem('fg_db', S.bestDash);
+    };
+    const pCost = () => Math.round(25 * Math.pow(1.45, S.pow - 1));
+    const aCost = () => Math.round(50 * Math.pow(1.5, S.auto));
 
-  <script>
-    const state = { wallet: +(localStorage.getItem('fg_w')||50), pow: +(localStorage.getItem('fg_p')||1), auto: +(localStorage.getItem('fg_a')||0), ref: +(localStorage.getItem('fg_r')||0), gd: +(localStorage.getItem('fg_g')||0) };
-    let combo = 1, comboT = null;
-    const save = () => { localStorage.setItem('fg_w',state.wallet); localStorage.setItem('fg_p',state.pow); localStorage.setItem('fg_a',state.auto); localStorage.setItem('fg_r',state.ref); localStorage.setItem('fg_g',state.gd); };
-    const cp = () => Math.round(25*Math.pow(1.45,state.pow-1)), ca = () => Math.round(50*Math.pow(1.5,state.auto));
-    function hud(){
-      wallet.textContent=state.wallet; cPower.textContent=state.pow; cCombo.textContent=combo; cAuto.textContent=state.auto*2;
-      lvlPower.textContent=state.pow; lvlAuto.textContent=state.auto; costPower.textContent=cp(); costAuto.textContent=ca();
-      btnPower.disabled=state.wallet<cp(); btnAuto.disabled=state.wallet<ca(); cGain.textContent=`+${state.pow*combo} ⭐`;
-      if(state.ref) bestReflex.textContent=state.ref+' ms'; gdBest.textContent=state.gd;
+    function hud() {
+      stars.textContent = S.stars;
+      cPow.textContent = S.pow; cCombo.textContent = combo; cAuto.textContent = S.auto * 2;
+      lPow.textContent = S.pow; lAuto.textContent = S.auto;
+      pPow.textContent = pCost(); pAuto.textContent = aCost();
+      bPow.disabled = S.stars < pCost(); bAuto.disabled = S.stars < aCost();
+      cGain.textContent = `+${S.pow * combo} ⭐`;
+      dBest.textContent = S.bestDash;
     }
-    function openGame(id){
-      gdRunning=false; menu.style.display='none'; homeBtn.style.display='inline-block';
-      document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active')); document.getElementById(id).classList.add('active');
-      if(id==='mrbeast') renderMB(); if(id==='craft') renderCraft(); if(id==='geo') startGeo(); if(id==='gd') drawGD(); if(id==='memory') initMemory();
-    }
-    function goHome(){ gdRunning=false; menu.style.display='grid'; homeBtn.style.display='none'; document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active')); }
 
-    const mbCap=1e9; let mbSpent=0;
-    const mbItems=[['🍫','Feastables',5],['🏝️','Özel Ada',45e6],['✈️','Özel Jet',65e6],['🏡','1000 Ev',250e6],['🚀','Roket',500e6]];
-    function renderMB(){
-      mbLeft.textContent='$'+Math.max(0,mbCap-mbSpent).toLocaleString('en-US'); mbSpentEl=mbSpent; mbSpent.textContent='$'+mbSpent.toLocaleString('en-US');
-      mbGrid.innerHTML='';
-      mbItems.forEach(([i,n,p])=>{ const d=document.createElement('div'); d.className='box'; d.innerHTML=`<div style="font-size:32px">${i}</div><b>${n}</b><div>$${p.toLocaleString('en-US')}</div>`;
-        const b=document.createElement('button'); b.className='action'; b.textContent='Al'; b.disabled=mbCap-mbSpent<p; b.onclick=()=>{ mbSpent+=p; renderMB(); }; d.appendChild(b); mbGrid.appendChild(d);
+    function openStage(id) {
+      dashOn = false;
+      menu.style.display = 'none'; backBtn.style.display = 'inline-block';
+      document.querySelectorAll('.stage').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      if (id === 'beast') renderBeast();
+      if (id === 'craft') renderCraft();
+      if (id === 'geo') startGeo();
+      if (id === 'dash') drawDashIdle();
+      if (id === 'memory') initMem();
+      if (id === 'color') nextColor();
+    }
+
+    function goMenu() {
+      dashOn = false;
+      menu.style.display = 'grid'; backBtn.style.display = 'none';
+      document.querySelectorAll('.stage').forEach(s => s.classList.remove('active'));
+    }
+
+    // 1. ABSURD MRBEAST SHOP
+    const CAP = 1e9; let spent = 0;
+    const beastItems = [
+      ['🦆', '10,000 Rubber Ducks', 15000],
+      ['🍩', 'Solid Gold Donut', 125000],
+      ['📶', 'Small Country Wi-Fi', 4500000],
+      ['🏝️', 'Private Island Party', 45000000],
+      ['🤖', 'Clone Army of Jimmy', 220000000],
+      ['🌕', 'Rent the Moon (1 Week)', 500000000]
+    ];
+    let beastQty = beastItems.map(() => 0);
+    function renderBeast() {
+      const left = Math.max(0, CAP - spent);
+      mbLeft.textContent = '$' + left.toLocaleString('en-US');
+      mbSpent.textContent = '$' + spent.toLocaleString('en-US');
+      mbShop.innerHTML = '';
+      beastItems.forEach(([e, name, price], i) => {
+        const d = document.createElement('div'); d.className = 'item';
+        d.innerHTML = `<div class="e">${e}</div><b>${name}</b><div>$${price.toLocaleString('en-US')}</div><div>Owned: ${beastQty[i]}</div>`;
+        const b = document.createElement('button'); b.className = 'btn btn-pink'; b.style.marginTop = '8px';
+        b.textContent = 'Buy'; b.disabled = left < price;
+        b.onclick = () => { spent += price; beastQty[i]++; renderBeast(); };
+        d.appendChild(b); mbShop.appendChild(d);
       });
     }
-    function resetMB(){ mbSpent=0; renderMB(); }
+    function resetBeast() { spent = 0; beastQty = beastItems.map(() => 0); renderBeast(); }
 
-    let disc=new Set(['💧 Su','🏖️ Kum','🔥 Ateş','🌱 Ağaç']), sel=null;
-    const rec={'💧 Su+🏖️ Kum':'🏝️ Ada','🏝️ Ada+🌱 Ağaç':'🌴 Orman','🏖️ Kum+🔥 Ateş':'🔮 Cam','💧 Su+🔥 Ateş':'☁️ Bulut','🌴 Orman+🔥 Ateş':'🌋 Volkan','🏝️ Ada+🔮 Cam':'🏰 Saray'};
-    function renderCraft(){
-      craftCount.textContent=disc.size; craftSel.textContent=sel||'-'; elemPool.innerHTML='';
-      [...disc].forEach(el=>{ const b=document.createElement('button'); b.className='elem-chip'+(sel===el?' sel':''); b.textContent=el;
-        b.onclick=()=>{ if(!sel){ sel=el; return renderCraft(); } if(sel===el){ sel=null; return renderCraft(); }
-          const r=rec[sel+'+'+el]||rec[el+'+'+sel];
-          if(r){ const n=!disc.has(r); disc.add(r); if(n){ state.wallet+=25; save(); hud(); } craftMsg.textContent=`✨ ${r}${n?' (+25 ⭐)':''}`; }
-          else craftMsg.textContent='Yeni bir şey çıkmadı.';
-          sel=null; renderCraft();
-        }; elemPool.appendChild(b);
+    // 2. ISLAND CRAFT
+    const found = new Set(['💧 Water', '🏖️ Sand', '🔥 Fire', '🌱 Sprout']);
+    let pick = null;
+    const combos = {
+      '💧 Water+🏖️ Sand': '🏝️ Island',
+      '🏝️ Island+🌱 Sprout': '🌴 Jungle',
+      '🏖️ Sand+🔥 Fire': '🔮 Glass',
+      '💧 Water+🔥 Fire': '☁️ Cloud',
+      '🌴 Jungle+🔥 Fire': '🌋 Volcano',
+      '🏝️ Island+🔮 Glass': '🏰 Castle'
+    };
+    function renderCraft() {
+      crCount.textContent = found.size; crPick.textContent = pick || 'None';
+      crPool.innerHTML = '';
+      [...found].forEach(el => {
+        const b = document.createElement('button');
+        b.className = 'chip' + (pick === el ? ' pick' : '');
+        b.textContent = el;
+        b.onclick = () => {
+          if (!pick) { pick = el; return renderCraft(); }
+          if (pick === el) { pick = null; return renderCraft(); }
+          const res = combos[pick + '+' + el] || combos[el + '+' + pick];
+          if (res) {
+            const isNew = !found.has(res);
+            found.add(res);
+            if (isNew) { S.stars += 25; save(); hud(); }
+            crMsg.textContent = `✨ ${res}${isNew ? ' (+25 ⭐)' : ''}`;
+          } else crMsg.textContent = 'Nothing happened. Try another pair!';
+          pick = null; renderCraft();
+        };
+        crPool.appendChild(b);
       });
     }
 
-    const geoQ=[['🗼','Eyfel ve kruvasan',['Fransa','İtalya','İspanya'],'Fransa'],['🍣','Fuji Dağı ve kiraz çiçekleri',['Japonya','Kore','Çin'],'Japonya'],['🌮','Aztek piramitleri ve taco',['Brezilya','Meksika','Şili'],'Meksika'],['🦘','Sidney ve kangurular',['Avustralya','Kanada','Peru'],'Avustralya'],['🕌','Boğaz ve Kapadokya',['Türkiye','Yunanistan','Mısır'],'Türkiye']];
-    let gIdx=0,gScore=0;
-    function startGeo(){ gIdx=0; gScore=0; renderGeo(); }
-    function renderGeo(){
-      geoScore.textContent=gScore; geoRound.textContent=Math.min(gIdx+1,5); geoFb.textContent='';
-      if(gIdx>=5){ geoClue.textContent=`Bitti! Skor: ${gScore}/5`; geoOpts.innerHTML='<button class="action" onclick="startGeo()">Tekrar</button>'; return; }
-      const [ic,cl,op,ans]=geoQ[gIdx]; geoIcon.textContent=ic; geoClue.textContent=cl; geoOpts.innerHTML='';
-      op.forEach(o=>{ const b=document.createElement('button'); b.className='action'; b.textContent=o;
-        b.onclick=()=>{ if(o===ans){ gScore++; state.wallet+=20; save(); hud(); geoFb.textContent='✅ +20 ⭐'; } else geoFb.textContent='❌ '+ans; gIdx++; setTimeout(renderGeo,800); }; geoOpts.appendChild(b);
+    // 3. GEOGUESSR
+    const geoSet = [
+      ['🗼', 'Croissants, neon lights by the Seine, iron tower.', ['France', 'Italy', 'Spain'], 'France'],
+      ['🍣', 'Bullet trains, Mount Fuji, pink cherry blossoms.', ['Japan', 'Korea', 'Brazil'], 'Japan'],
+      ['🌮', 'Ancient pyramids, street tacos, colorful skulls.', ['Chile', 'Mexico', 'Egypt'], 'Mexico'],
+      ['🦘', 'Sail-shaped opera house, red outback, hopping locals.', ['Canada', 'Australia', 'Norway'], 'Australia'],
+      ['🕌', 'Bridges linking two continents, balloons, hot tea.', ['Greece', 'Turkey', 'India'], 'Turkey']
+    ];
+    let gI = 0, gSc = 0;
+    function startGeo() { gI = 0; gSc = 0; drawGeo(); }
+    function drawGeo() {
+      gScore.textContent = gSc; gRound.textContent = Math.min(gI + 1, 5); gNote.textContent = '';
+      if (gI >= 5) { gClue.textContent = `Finished! Score: ${gSc}/5`; gOpts.innerHTML = '<button class="btn btn-primary" onclick="startGeo()">Play Again</button>'; return; }
+      const [pin, clue, opts, ans] = geoSet[gI];
+      gPin.textContent = pin; gClue.textContent = clue; gOpts.innerHTML = '';
+      opts.forEach(o => {
+        const b = document.createElement('button'); b.className = 'btn btn-primary'; b.textContent = o;
+        b.onclick = () => {
+          if (o === ans) { gSc++; S.stars += 20; save(); hud(); gNote.textContent = '✅ Spot on! +20 ⭐'; }
+          else gNote.textContent = '❌ Answer: ' + ans;
+          gI++; setTimeout(drawGeo, 850);
+        };
+        gOpts.appendChild(b);
       });
     }
 
-    const ctx=gdCanvas.getContext('2d'); let gdRunning=false,gdScore=0,gdSpd=5.5,pl={x:70,y:172,s:34,vy:0,g:true},sp={x:720,w:32,h:38};
-    function drawGD(){ ctx.clearRect(0,0,720,220); ctx.fillStyle='#1e293b'; ctx.fillRect(0,206,720,14); ctx.fillStyle='#38bdf8'; ctx.fillRect(pl.x,pl.y,pl.s,pl.s); }
-    function startGD(){ gdRunning=true; gdScore=0; gdSpd=5.5; pl={x:70,y:172,s:34,vy:0,g:true}; sp={x:720,w:32,h:38}; requestAnimationFrame(loopGD); }
-    function jumpGD(){ if(!gdRunning) return startGD(); if(pl.g){ pl.vy=-12.5; pl.g=false; } }
-    function loopGD(){
-      if(!gdRunning) return;
-      pl.vy+=.65; pl.y+=pl.vy; if(pl.y>=172){ pl.y=172; pl.vy=0; pl.g=true; }
-      sp.x-=gdSpd; if(sp.x<-40){ sp.x=720+Math.random()*140; gdScore++; gdSpd=Math.min(10.5,gdSpd+.18); state.wallet+=3; save(); hud(); gdScoreEl=gdScore; gdScore.textContent=gdScore; if(gdScore>state.gd){ state.gd=gdScore; save(); hud(); } }
-      if(pl.x+pl.s-6>sp.x && pl.x+6<sp.x+sp.w && pl.y+pl.s>206-sp.h+6){ gdRunning=false; ctx.fillStyle='rgba(0,0,0,.65)'; ctx.fillRect(0,0,720,220); ctx.fillStyle='#fb7185'; ctx.font='bold 28px sans-serif'; ctx.fillText('Çarptın! Tekrar için tıkla',195,118); return; }
-      ctx.clearRect(0,0,720,220); ctx.fillStyle='#1e293b'; ctx.fillRect(0,206,720,14); ctx.fillStyle='#facc15'; ctx.fillRect(pl.x,pl.y,pl.s,pl.s);
-      ctx.fillStyle='#fb7185'; ctx.beginPath(); ctx.moveTo(sp.x,206); ctx.lineTo(sp.x+sp.w/2,206-sp.h); ctx.lineTo(sp.x+sp.w,206); ctx.fill();
-      requestAnimationFrame(loopGD);
+    // 4. DASH JUMP
+    const dCtx = dashCanvas.getContext('2d');
+    let dashOn = false, dSc = 0, dSpd = 6, cube = { x: 80, y: 172, s: 34, vy: 0, g: true }, spike = { x: 760, w: 32, h: 38 };
+    function drawDashIdle() {
+      dCtx.clearRect(0, 0, 760, 220);
+      dCtx.fillStyle = '#334155'; dCtx.fillRect(0, 206, 760, 14);
+      dCtx.fillStyle = '#38bdf8'; dCtx.fillRect(cube.x, cube.y, cube.s, cube.s);
+    }
+    function startDash() {
+      dashOn = true; dSc = 0; dSpd = 6; dScore.textContent = 0;
+      cube = { x: 80, y: 172, s: 34, vy: 0, g: true };
+      spike = { x: 760, w: 32, h: 38 };
+      requestAnimationFrame(loopDash);
+    }
+    function jumpDash() { if (!dashOn) return startDash(); if (cube.g) { cube.vy = -12.8; cube.g = false; } }
+    function loopDash() {
+      if (!dashOn) return;
+      cube.vy += .68; cube.y += cube.vy;
+      if (cube.y >= 172) { cube.y = 172; cube.vy = 0; cube.g = true; }
+      spike.x -= dSpd;
+      if (spike.x < -40) {
+        spike.x = 760 + Math.random() * 150;
+        dSc++; dSpd = Math.min(11, dSpd + .2);
+        dScore.textContent = dSc; S.stars += 3;
+        if (dSc > S.bestDash) S.bestDash = dSc;
+        save(); hud();
+      }
+      if (cube.x + cube.s - 6 > spike.x && cube.x + 6 < spike.x + spike.w && cube.y + cube.s > 206 - spike.h + 6) {
+        dashOn = false;
+        dCtx.fillStyle = 'rgba(0,0,0,.65)'; dCtx.fillRect(0, 0, 760, 220);
+        dCtx.fillStyle = '#fb7185'; dCtx.font = 'bold 28px sans-serif';
+        dCtx.fillText('Ouch! Tap to retry', 265, 118);
+        return;
+      }
+      dCtx.clearRect(0, 0, 760, 220);
+      dCtx.fillStyle = '#334155'; dCtx.fillRect(0, 206, 760, 14);
+      dCtx.fillStyle = '#facc15'; dCtx.fillRect(cube.x, cube.y, cube.s, cube.s);
+      dCtx.fillStyle = '#fb7185'; dCtx.beginPath();
+      dCtx.moveTo(spike.x, 206); dCtx.lineTo(spike.x + spike.w / 2, 206 - spike.h); dCtx.lineTo(spike.x + spike.w, 206);
+      dCtx.fill();
+      requestAnimationFrame(loopDash);
     }
 
-    function tapClicker(){ state.wallet+=state.pow*combo; combo=Math.min(5,combo+1); clearTimeout(comboT); comboT=setTimeout(()=>{combo=1;hud();},900); save(); hud(); }
-    function buyPower(){ if(state.wallet>=cp()){ state.wallet-=cp(); state.pow++; save(); hud(); } }
-    function buyAuto(){ if(state.wallet>=ca()){ state.wallet-=ca(); state.auto++; save(); hud(); } }
-    setInterval(()=>{ if(state.auto>0){ state.wallet+=state.auto*2; save(); hud(); } },1000);
+    // 5. CANDY CLICKER
+    function tapCandy() {
+      S.stars += S.pow * combo; combo = Math.min(5, combo + 1);
+      clearTimeout(comboTimer); comboTimer = setTimeout(() => { combo = 1; hud(); }, 900);
+      save(); hud();
+    }
+    function buyPow() { if (S.stars >= pCost()) { S.stars -= pCost(); S.pow++; save(); hud(); } }
+    function buyAuto() { if (S.stars >= aCost()) { S.stars -= aCost(); S.auto++; save(); hud(); } }
+    setInterval(() => { if (S.auto > 0) { S.stars += S.auto * 2; save(); hud(); } }, 1000);
 
-    let mInt=null,mTmr=null,mSc=0,mTm=20,act=-1;
-    for(let i=0;i<9;i++){ const h=document.createElement('div'); h.className='hole'; h.onclick=()=>{ if(i===act&&mTm>0){ mSc++; state.wallet+=3; act=-1; h.textContent='💥'; moleScore.textContent=mSc; save(); hud(); } }; moleGrid.appendChild(h); }
-    function startMole(){ clearInterval(mInt); clearInterval(mTmr); mSc=0; mTm=20; moleScore.textContent=0; moleTime.textContent=20; mInt=setInterval(()=>{ [...moleGrid.children].forEach(c=>c.textContent=''); act=Math.floor(Math.random()*9); moleGrid.children[act].textContent='🐹'; },650); mTmr=setInterval(()=>{ mTm--; moleTime.textContent=mTm; if(mTm<=0){ clearInterval(mInt); clearInterval(mTmr); act=-1; } },1000); }
+    // 6. BONK MOLES
+    let mInt = null, mTmr = null, mSc = 0, mTm = 20, mAct = -1;
+    for (let i = 0; i < 9; i++) {
+      const h = document.createElement('div'); h.className = 'hole';
+      h.onclick = () => { if (i === mAct && mTm > 0) { mSc++; S.stars += 3; mAct = -1; h.textContent = '💥'; mScore.textContent = mSc; save(); hud(); } };
+      mGrid.appendChild(h);
+    }
+    function startMole() {
+      clearInterval(mInt); clearInterval(mTmr); mSc = 0; mTm = 20; mScore.textContent = 0; mTime.textContent = 20;
+      mInt = setInterval(() => { [...mGrid.children].forEach(c => c.textContent = ''); mAct = Math.floor(Math.random() * 9); mGrid.children[mAct].textContent = '🐹'; }, 640);
+      mTmr = setInterval(() => { mTm--; mTime.textContent = mTm; if (mTm <= 0) { clearInterval(mInt); clearInterval(mTmr); mAct = -1; } }, 1000);
+    }
 
-    let sN=1,sSt=0,sTmr=null;
-    function startSchulte(){ clearInterval(sTmr); sN=1; sSt=Date.now(); schNext.textContent=1; const arr=Array.from({length:25},(_,i)=>i+1).sort(()=>Math.random()-.5); schGrid.innerHTML=''; arr.forEach(n=>{ const b=document.createElement('button'); b.className='num-btn'; b.textContent=n; b.onclick=()=>{ if(n===sN){ b.classList.add('done'); sN++; schNext.textContent=sN>25?'Bitti!':sN; if(sN>25){ clearInterval(sTmr); state.wallet+=50; save(); hud(); } } }; schGrid.appendChild(b); }); sTmr=setInterval(()=>schTime.textContent=((Date.now()-sSt)/1000).toFixed(1),100); }
+    // 7. MATH SPRINT
+    let maTmr = null, maTm = 20, maSc = 0;
+    function startMath() { clearInterval(maTmr); maTm = 20; maSc = 0; maTime.textContent = 20; maScore.textContent = 0; nextMath(); maTmr = setInterval(() => { maTm--; maTime.textContent = maTm; if (maTm <= 0) { clearInterval(maTmr); maQ.textContent = 'Time up!'; maOpts.innerHTML = ''; } }, 1000); }
+    function nextMath() {
+      const a = Math.floor(Math.random() * 14) + 1, b = Math.floor(Math.random() * 14) + 1, ans = a + b;
+      maQ.textContent = `${a} + ${b} = ?`; maOpts.innerHTML = '';
+      [ans, ans + 1, ans - 2, ans + 3].sort(() => Math.random() - .5).forEach(v => {
+        const btn = document.createElement('button'); btn.className = 'btn btn-primary'; btn.textContent = v;
+        btn.onclick = () => { if (v === ans && maTm > 0) { maSc++; S.stars += 5; maScore.textContent = maSc; save(); hud(); } if (maTm > 0) nextMath(); };
+        maOpts.appendChild(btn);
+      });
+    }
 
-    let rS='idle',rSt=0,rTm=null;
-    function handleReflex(){ if(rS==='idle'||rS==='done'){ rS='wait'; reflexBox.className='reflex-box wait'; reflexBox.textContent='Yeşili bekle...'; rTm=setTimeout(()=>{ rS='ready'; rSt=Date.now(); reflexBox.className='reflex-box ready'; reflexBox.textContent='ŞİMDİ BAS!'; },1000+Math.random()*2000); } else if(rS==='wait'){ clearTimeout(rTm); rS='idle'; reflexBox.className='reflex-box'; reflexBox.textContent='Erken bastın!'; } else { const ms=Date.now()-rSt; rS='done'; reflexBox.className='reflex-box'; reflexBox.textContent=`${ms} ms (+15 ⭐)`; reflexMs.textContent=ms+' ms'; if(!state.ref||ms<state.ref) state.ref=ms; state.wallet+=15; save(); hud(); } }
+    // 8. COLOR TRICK
+    const pal = [['RED', '#ef4444'], ['BLUE', '#3b82f6'], ['GREEN', '#10b981'], ['GOLD', '#f59e0b']];
+    let coSc = 0, coAns = '';
+    function nextColor() {
+      const w = pal[Math.floor(Math.random() * 4)], k = pal[Math.floor(Math.random() * 4)];
+      coAns = k[1]; coWord.textContent = w[0]; coWord.style.color = k[1]; coBtns.innerHTML = '';
+      pal.forEach(([n, hex]) => {
+        const b = document.createElement('button'); b.className = 'btn'; b.style.background = hex; b.style.color = '#fff'; b.textContent = n;
+        b.onclick = () => { if (hex === coAns) { coSc++; S.stars += 5; save(); hud(); } else coSc = Math.max(0, coSc - 1); coScore.textContent = coSc; nextColor(); };
+        coBtns.appendChild(b);
+      });
+    }
 
-    const icn=['🚀','🍕','🐱','⚡','💎','🎮','🔥','🍀']; let fl=[],mt=0,mv=0,lk=false;
-    function initMemory(){ const d=[...icn,...icn].sort(()=>Math.random()-.5); fl=[]; mt=0; mv=0; lk=false; mMoves.textContent=0; mMatch.textContent=0; memGrid.innerHTML=''; d.forEach((s,i)=>{ const c=document.createElement('button'); c.className='mem-card'; c.textContent='?'; c.onclick=()=>{ if(lk||c.classList.contains('open')||c.classList.contains('matched'))return; c.classList.add('open'); c.textContent=s; fl.push({c,s,i}); if(fl.length===2){ mv++; mMoves.textContent=mv; const [a,b]=fl; fl=[]; if(a.s===b.s&&a.i!==b.i){ a.c.classList.add('matched'); b.c.classList.add('matched'); mt++; mMatch.textContent=mt; if(mt===8){ state.wallet+=60; save(); hud(); } } else { lk=true; setTimeout(()=>{ a.c.classList.remove('open'); a.c.textContent='?'; b.c.classList.remove('open'); b.c.textContent='?'; lk=false; },600); } } }; memGrid.appendChild(c); }); }
+    // 9. CARD MATCH
+    const em = ['🚀', '🍕', '🐱', '⚡', '💎', '🎮', '🔥', '🍀'];
+    let fl = [], pr = 0, mv = 0, lk = false;
+    function initMem() {
+      const deck = [...em, ...em].sort(() => Math.random() - .5);
+      fl = []; pr = 0; mv = 0; lk = false; meMoves.textContent = 0; mePairs.textContent = 0; meGrid.innerHTML = '';
+      deck.forEach((sym, i) => {
+        const c = document.createElement('button'); c.className = 'card'; c.textContent = '?';
+        c.onclick = () => {
+          if (lk || c.classList.contains('open') || c.classList.contains('done')) return;
+          c.classList.add('open'); c.textContent = sym; fl.push({ c, sym, i });
+          if (fl.length === 2) {
+            mv++; meMoves.textContent = mv; const [a, b] = fl; fl = [];
+            if (a.sym === b.sym && a.i !== b.i) { a.c.classList.add('done'); b.c.classList.add('done'); pr++; mePairs.textContent = pr; if (pr === 8) { S.stars += 60; save(); hud(); } }
+            else { lk = true; setTimeout(() => { a.c.classList.remove('open'); a.c.textContent = '?'; b.c.classList.remove('open'); b.c.textContent = '?'; lk = false; }, 600); }
+          }
+        };
+        meGrid.appendChild(c);
+      });
+    }
 
-    function playRPS(u){ const o=['🪨','📄','✂️'],b=o[Math.floor(Math.random()*3)]; if(u===b) rpsResult.textContent=`Berabere (${u} vs ${b})`; else if((u==='🪨'&&b==='✂️')||(u==='📄'&&b==='🪨')||(u==='✂️'&&b==='📄')){ rpsResult.textContent=`Kazandın! +15 ⭐ (${u} vs ${b})`; state.wallet+=15; save(); hud(); } else rpsResult.textContent=`Kaybettin (${u} vs ${b})`; }
+    // 10. LUCKY WHEEL
+    function spinWheel() {
+      const prizes = [0, 10, 25, 50, 100, 200];
+      if (S.stars >= 10) S.stars -= 10;
+      let n = 0;
+      const iv = setInterval(() => {
+        wBox.textContent = prizes[Math.floor(Math.random() * prizes.length)] + ' ⭐';
+        if (++n > 12) {
+          clearInterval(iv);
+          const win = prizes[Math.floor(Math.random() * prizes.length)];
+          wBox.textContent = win ? `+${win} ⭐!` : 'Try Again';
+          S.stars += win; save(); hud();
+        }
+      }, 75);
+    }
+
     hud();
   </script>
 </body>
