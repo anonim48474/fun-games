@@ -1,112 +1,7 @@
-<!doctype html>
-<html lang="tr">
-<head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
-<title>fun.games — 54 Oyun</title>
-<style>
-  :root{--glass:rgba(255,255,255,.82);--ink:#0f172a;--line:rgba(255,255,255,.65);--accent:#0b69d8}
-  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  body{
-    margin:0;min-height:100dvh;color:var(--ink);font-family:system-ui,-apple-system,sans-serif;
-    background:
-      radial-gradient(circle at 82% 16%,rgba(255,255,255,.98) 0%,rgba(255,248,210,.55) 14%,transparent 36%),
-      radial-gradient(circle at 22% 28%,rgba(255,255,255,.72) 0%,transparent 28%),
-      radial-gradient(circle at 52% 22%,rgba(255,255,255,.65) 0%,transparent 24%),
-      linear-gradient(180deg,#0858c7 0%,#2b92f0 48%,#bfe7ff 100%) fixed;
-  }
-  .wrap{max-width:1080px;margin:0 auto;padding:14px}
-  .top{
-    display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;
-    background:var(--glass);backdrop-filter:blur(12px);border:1px solid var(--line);
-    border-radius:18px;padding:12px 16px;box-shadow:0 12px 30px rgba(8,40,90,.16)
-  }
-  .brand{font-weight:900;font-size:20px;cursor:pointer;border:0;background:none;color:var(--ink)}
-  .brand span{color:var(--accent)}
-  .cats{display:flex;gap:6px;flex-wrap:wrap}
-  .chip{border:1px solid rgba(15,23,42,.12);background:#fff;border-radius:999px;padding:7px 12px;font-weight:700;cursor:pointer}
-  .chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:12px;margin-top:14px}
-  .card{
-    background:var(--glass);backdrop-filter:blur(10px);border:1px solid var(--line);
-    border-radius:18px;padding:14px;text-align:left;cursor:pointer;box-shadow:0 10px 24px rgba(8,40,90,.12)
-  }
-  .card .tag{font-size:11px;font-weight:800;color:var(--accent);text-transform:uppercase}
-  .card .name{font-size:16px;font-weight:800;margin:4px 0 2px}
-  .card .sub{font-size:12px;opacity:.75}
-  .stage{margin-top:14px;background:var(--glass);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:20px;padding:14px}
-  .hud{display:flex;justify-content:space-between;align-items:center;font-weight:900;margin-bottom:8px}
-  canvas{width:100%;max-height:58dvh;border-radius:14px;background:rgba(255,255,255,.35);display:block}
-  .pads{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
-  .pad{padding:16px 8px;border-radius:14px;border:0;font-weight:900;font-size:15px;color:#fff;touch-action:none}
-  .pad[data-p="1"]{background:#1d4ed8}.pad[data-p="2"]{background:#db2777}
-  .mini{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center;padding:24px 8px}
-  .bigBtn{padding:18px 28px;border-radius:18px;border:0;background:var(--accent);color:#fff;font-size:20px;font-weight:900;cursor:pointer}
-</style>
-</head>
-<body>
-<div class="wrap">
-  <div class="top">
-    <button class="brand" id="homeBtn">fun<span>.games</span> · 54</button>
-    <div class="cats" id="cats"></div>
-    <input id="q" placeholder="Oyun ara..." style="padding:8px 12px;border-radius:999px;border:1px solid #cbd5e1;background:#fff" />
-  </div>
-  <div id="view"></div>
-</div>
-<script>
-const SPORTS = [
-  ["basketball","Basketbol 2P","Aynı ekranda pota düellosu"],
-  ["football","Futbol 2P","Aynı ekranda kale kapışması"],
-  ["baseball","Beyzbol 2P","Vuruş & sayı düellosu"]
-];
-const NAMES = [
-  ["2P Spor","Masa Tenisi 2P"],["2P Spor","Hava Hokeyi 2P"],["2P Spor","Voleybol 2P"],["2P Spor","Sumo Güreşi 2P"],
-  ["2P Spor","Penaltı 2P"],["2P Spor","Okçuluk 2P"],["2P Spor","Tank 2P"],
-  ["Refleks","Neon Kaçış"],["Refleks","Çatı Zıplama"],["Refleks","Lazer Atlatma"],["Refleks","Refleks Tap"],
-  ["Refleks","Balon Patlat"],["Refleks","Meteor Kalkan"],["Refleks","Zikzak Koşu"],["Refleks","İp Atlama"],
-  ["Refleks","Hız Tüneli"],["Refleks","Kule İnşa"],["Refleks","Kanca At"],["Refleks","Dalga Sörfü"],
-  ["Bulmaca","2048 Mini"],["Bulmaca","Renk Eşle"],["Bulmaca","Hafıza Kartı"],["Bulmaca","Sayı Kulesi"],
-  ["Bulmaca","Labirent Kaçış"],["Bulmaca","Blok Yerleştir"],["Bulmaca","Sudoku Lite"],["Bulmaca","Simon Ses"],
-  ["Bulmaca","Kablo Bağla"],["Bulmaca","Ayna Simetri"],["Bulmaca","Saat Hedef"],["Bulmaca","Kelime Zinciri"],
-  ["Sim","MrBeast Harca"],["Sim","Ada İnşa"],["Sim","Burger Tezgahı"],["Sim","Limonata Standı"],
-  ["Sim","Roket Atölyesi"],["Sim","Akvaryum Bakımı"],["Sim","Pizza Fırını"],["Sim","Uzay İstasyonu"],
-  ["Sim","Galeri Küratörü"],["Sim","Çiftlik Hasadı"],
-  ["Parti","Çarkıfelek"],["Parti","Zar Düellosu"],["Parti","Yazı Tura"],["Parti","Hazine Sandığı"],
-  ["Parti","Bomba Pas"],["Parti","Renk Ruleti"],["Parti","Tepki Süresi"],["Parti","Altın Madeni"],
-  ["Parti","Hedef Poligonu"],["Parti","Günlük Görev"]
-];
-const GAMES = [
-  ...SPORTS.map(([mode,name,sub])=>({cat:"2P Spor",name,sub,mode})),
-  ...NAMES.map(([cat,name],i)=>({cat,name,sub:"Tek tıkla oyna",idx:i}))
-];
-const CATS = ["Tümü","2P Spor","Refleks","Bulmaca","Sim","Parti"];
-let activeCat = "Tümü", raf = 0;
-
-const catsEl = document.getElementById("cats");
-const viewEl = document.getElementById("view");
-const qEl = document.getElementById("q");
-
-function renderCats(){
-  catsEl.innerHTML = CATS.map(c=>`<button class="chip ${c===activeCat?"on":""}" data-c="${c}">${c}</button>`).join("");
-  catsEl.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{activeCat=b.dataset.c;renderCats();renderGrid();});
-}
-
-function renderGrid(){
-  cancelAnimationFrame(raf);
-  const term = qEl.value.trim().toLowerCase();
-  const list = GAMES.filter(g=>(activeCat==="Tümü"||g.cat===activeCat)&&(!term||g.name.toLowerCase().includes(term)));
-  viewEl.innerHTML = `<div class="grid">${list.map((g,i)=>`
-    <button class="card" data-i="${GAMES.indexOf(g)}">
-      <div class="tag">${g.cat}</div>
-      <div class="name">${g.name}</div>
-      <div class="sub">${g.sub}</div>
-    </button>`).join("")}</div>`;
-  viewEl.querySelectorAll(".card").forEach(el=>el.onclick=()=>openGame(GAMES[+el.dataset.i]));
-}
-
 function openGame(g){
   cancelAnimationFrame(raf);
   if(g.mode) return openSport(g.mode,g.name);
+  if(g.name === "İp Atlama") return openJumpRope();
   let score = 0;
   viewEl.innerHTML = `<div class="stage">
     <div class="hud"><span>${g.name}</span><span id="sc">Skor: 0</span></div>
@@ -115,57 +10,63 @@ function openGame(g){
   document.getElementById("tapBtn").onclick=()=>{score+=10;document.getElementById("sc").textContent="Skor: "+score;};
 }
 
-function openSport(mode,title){
+function openJumpRope(){
   viewEl.innerHTML = `<div class="stage">
-    <div class="hud"><span id="p1">P1: 0</span><span>${title}</span><span id="p2">P2: 0</span></div>
-    <canvas id="c" width="900" height="440"></canvas>
-    <div class="pads">
-      <button class="pad" data-p="1" data-k="l">P1 ◀</button>
-      <button class="pad" data-p="1" data-k="j">P1 Zıpla</button>
-      <button class="pad" data-p="2" data-k="l">P2 ◀</button>
-      <button class="pad" data-p="2" data-k="j">P2 Zıpla</button>
-    </div>
+    <div class="hud"><span>İp Atlama</span><span id="sc">Skor: 0</span></div>
+    <canvas id="c" width="900" height="420"></canvas>
+    <div class="mini"><button class="bigBtn" id="jumpBtn">ZIPLA</button></div>
   </div>`;
   const c = document.getElementById("c"), ctx = c.getContext("2d");
-  const held = new Set();
-  const p1={x:170,y:350,vy:0,s:0}, p2={x:730,y:350,vy:0,s:0};
-  const b={x:450,y:150,vx:mode==="baseball"?-6:4,vy:-3,r:14};
-  const keys={};
-  onkeydown=e=>keys[e.code]=1; onkeyup=e=>keys[e.code]=0;
-  document.querySelectorAll(".pad").forEach(btn=>{
-    const id=btn.dataset.p+btn.dataset.k;
-    btn.onpointerdown=()=>held.add(id);
-    btn.onpointerup=btn.onpointercancel=()=>held.delete(id);
-  });
-  const step=()=>{
-    if(keys.KeyA||held.has("1l")) p1.x-=5; if(keys.KeyD) p1.x+=5;
-    if((keys.KeyW||held.has("1j"))&&p1.y>=350) p1.vy=-11;
-    if(keys.ArrowLeft||held.has("2l")) p2.x-=5; if(keys.ArrowRight) p2.x+=5;
-    if((keys.ArrowUp||held.has("2j"))&&p2.y>=350) p2.vy=-11;
-    for(const p of [p1,p2]){p.vy+=.55;p.y+=p.vy;if(p.y>350){p.y=350;p.vy=0;}p.x=Math.max(40,Math.min(860,p.x));}
-    b.vy+=.3;b.x+=b.vx;b.y+=b.vy;
-    if(b.y>396){b.y=396;b.vy*=-.82;}
-    if(b.x<14||b.x>886) b.vx*=-.9;
-    for(const [idx,p] of [p1,p2].entries()) if(Math.hypot(b.x-p.x,b.y-p.y)<40){b.vy=-9.5;b.vx=(idx? -1:1)*(5+Math.random()*3);}
-    if(b.x<60&&b.y<230){p2.s++;b.x=450;b.y=140;}
-    if(b.x>840&&b.y<230){p1.s++;b.x=450;b.y=140;}
-    ctx.clearRect(0,0,900,440);
-    ctx.fillStyle=mode==="football"?"rgba(34,197,94,.85)":"rgba(249,115,22,.82)";
-    ctx.fillRect(0,400,900,40);
-    ctx.strokeStyle="#fff";ctx.lineWidth=5;ctx.strokeRect(20,175,45,16);ctx.strokeRect(835,175,45,16);
-    ctx.fillStyle="#1d4ed8";ctx.beginPath();ctx.arc(p1.x,p1.y,26,0,7);ctx.fill();
-    ctx.fillStyle="#db2777";ctx.beginPath();ctx.arc(p2.x,p2.y,26,0,7);ctx.fill();
-    ctx.fillStyle=mode==="baseball"?"#fff":"#f59e0b";ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,7);ctx.fill();
-    document.getElementById("p1").textContent="P1: "+p1.s;
-    document.getElementById("p2").textContent="P2: "+p2.s;
-    raf=requestAnimationFrame(step);
-  };
-  raf=requestAnimationFrame(step);
-}
+  let score = 0, y = 310, vy = 0, angle = 0, passed = false, hitTimer = 0;
+  const jump = () => { if(y >= 309) vy = -13.5; };
+  document.getElementById("jumpBtn").onpointerdown = jump;
+  onkeydown = e => { if(e.code === "Space" || e.code === "ArrowUp") jump(); };
 
-document.getElementById("homeBtn").onclick=renderGrid;
-qEl.oninput=renderGrid;
-renderCats();renderGrid();
-</script>
-</body>
-</html>
+  const step = () => {
+    vy += 0.72;
+    y += vy;
+    if(y > 310){ y = 310; vy = 0; }
+
+    angle += 0.065;
+    const ropeY = 310 + Math.sin(angle) * 115;
+    const ropeFront = Math.cos(angle) > 0;
+
+    if(ropeFront && !passed && Math.sin(angle) > 0.85){
+      passed = true;
+      if(y < 285){ score += 1; document.getElementById("sc").textContent = "Skor: " + score; }
+      else { hitTimer = 18; score = Math.max(0, score - 1); document.getElementById("sc").textContent = "Skor: " + score; }
+    }
+    if(!ropeFront) passed = false;
+    if(hitTimer > 0) hitTimer--;
+
+    ctx.clearRect(0, 0, 900, 420);
+    // Zemin
+    ctx.fillStyle = "rgba(34,197,94,0.8)";
+    ctx.fillRect(0, 340, 900, 80);
+
+    // İp (arkadaysa önce çiz)
+    const drawRope = () => {
+      ctx.strokeStyle = hitTimer > 0 ? "#ef4444" : "#111827";
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.moveTo(190, 220);
+      ctx.quadraticCurveTo(450, ropeY, 710, 220);
+      ctx.stroke();
+    };
+    if(!ropeFront) drawRope();
+
+    // İnsan (çöp adam / karakter)
+    ctx.strokeStyle = "#0f172a";
+    ctx.fillStyle = "#1d4ed8";
+    ctx.lineWidth = 7;
+    ctx.beginPath(); ctx.arc(450, y - 78, 22, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); // kafa
+    ctx.beginPath(); ctx.moveTo(450, y - 56); ctx.lineTo(450, y - 8); ctx.stroke(); // gövde
+    ctx.beginPath(); ctx.moveTo(450, y - 8); ctx.lineTo(422, y + 30); ctx.moveTo(450, y - 8); ctx.lineTo(478, y + 30); ctx.stroke(); // bacak
+    ctx.beginPath(); ctx.moveTo(450, y - 42); ctx.lineTo(190, 220); ctx.moveTo(450, y - 42); ctx.lineTo(710, 220); ctx.stroke(); // kollar
+
+    if(ropeFront) drawRope();
+
+    raf = requestAnimationFrame(step);
+  };
+  raf = requestAnimationFrame(step);
+}
