@@ -5,59 +5,289 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>benim.fun — Mini Oyunlar</title>
   <style>
-    :root { --bg: #f3f4f6; --card: #ffffff; --text: #111827; --muted: #6b7280; --accent: #2563eb; --ok: #16a34a; --bad: #dc2626; }
+    :root {
+      --bg: #eef2ff;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #2563eb;
+      --accent-2: #7c3aed;
+      --ok: #16a34a;
+      --bad: #dc2626;
+      --warn: #d97706;
+    }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); padding: 20px; }
-    .wrap { max-width: 720px; margin: 0 auto; }
-    header { background: var(--card); padding: 20px; border-radius: 16px; box-shadow: 0 6px 20px rgba(0,0,0,.06); margin-bottom: 16px; }
-    h1 { margin: 0 0 6px; font-size: 28px; }
-    p { margin: 0; color: var(--muted); }
-    .tabs { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
-    button { border: 0; border-radius: 12px; padding: 12px 18px; font-size: 16px; font-weight: 600; cursor: pointer; background: var(--card); color: var(--text); box-shadow: 0 4px 12px rgba(0,0,0,.05); }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(180deg, #eef2ff 0%, #f8fafc 100%);
+      color: var(--text);
+      padding: 18px;
+      min-height: 100vh;
+    }
+    .wrap { max-width: 780px; margin: 0 auto; }
+    header {
+      background: var(--card);
+      padding: 20px;
+      border-radius: 18px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.07);
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    h1 { margin: 0; font-size: 28px; letter-spacing: -0.5px; }
+    .sub { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+    .wallet {
+      background: #eff6ff;
+      color: var(--accent);
+      font-weight: 800;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 15px;
+    }
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    button {
+      border: 0;
+      border-radius: 12px;
+      padding: 11px 16px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--card);
+      color: var(--text);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+      transition: transform 0.08s ease;
+    }
+    button:active { transform: scale(0.97); }
     button.active { background: var(--accent); color: #fff; }
-    .panel { display: none; background: var(--card); padding: 24px; border-radius: 16px; box-shadow: 0 6px 20px rgba(0,0,0,.06); text-align: center; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .panel {
+      display: none;
+      background: var(--card);
+      padding: 22px;
+      border-radius: 18px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.07);
+      text-align: center;
+    }
     .panel.active { display: block; }
-    .stats { display: flex; justify-content: center; gap: 24px; margin: 16px 0; font-size: 18px; font-weight: 700; }
-    .big-btn { width: 100%; max-width: 340px; height: 150px; font-size: 24px; border-radius: 20px; background: var(--accent); color: #fff; }
-    .reflex-box { width: 100%; height: 220px; border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 700; color: #fff; background: var(--bad); cursor: pointer; user-select: none; }
+    .stats {
+      display: flex;
+      justify-content: center;
+      gap: 18px;
+      margin: 14px 0 18px;
+      font-size: 16px;
+      font-weight: 700;
+      flex-wrap: wrap;
+    }
+    .click-arena {
+      width: 100%;
+      max-width: 360px;
+      height: 165px;
+      margin: 0 auto 18px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      font-size: 24px;
+      font-weight: 800;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      user-select: none;
+    }
+    .shop {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+      text-align: left;
+    }
+    .shop-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 14px;
+      background: #f8fafc;
+    }
+    .shop-card strong { display: block; font-size: 15px; margin-bottom: 4px; }
+    .shop-card span { display: block; font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+    .reflex-box {
+      width: 100%;
+      height: 220px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 800;
+      color: #fff;
+      background: var(--bad);
+      cursor: pointer;
+      user-select: none;
+    }
+    .reflex-box.wait { background: var(--warn); }
     .reflex-box.ready { background: var(--ok); }
-    .reflex-box.wait { background: #d97706; }
+    .target-arena {
+      position: relative;
+      width: 100%;
+      height: 290px;
+      border-radius: 18px;
+      background: #0f172a;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+    .target-btn {
+      position: absolute;
+      width: 64px;
+      height: 64px;
+      border-radius: 999px;
+      background: #22c55e;
+      color: #052e16;
+      font-weight: 900;
+      font-size: 15px;
+      padding: 0;
+    }
+    .memory-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      max-width: 420px;
+      margin: 14px auto 0;
+    }
+    .mem-card {
+      height: 78px;
+      font-size: 28px;
+      border-radius: 14px;
+      background: #1e293b;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .mem-card.open, .mem-card.matched { background: #dbeafe; color: #0f172a; }
+    .muted-note { margin-top: 12px; color: var(--muted); font-size: 13px; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <header>
-      <h1>benim.fun</h1>
-      <p>iPad ve tarayıcı için hazır mini oyunlar</p>
+      <div>
+        <h1>benim.fun</h1>
+        <p class="sub">Beklemesiz Clicker + 3 mini oyun</p>
+      </div>
+      <div class="wallet">Bakiye: <span id="wallet">0</span> ★</div>
     </header>
 
     <div class="tabs">
-      <button class="active" onclick="showTab('click', this)">10 Saniye Tıklama</button>
+      <button class="active" onclick="showTab('clicker', this)">Mega Clicker</button>
       <button onclick="showTab('reflex', this)">Hızlı Refleks</button>
+      <button onclick="showTab('target', this)">Sayı Yakala</button>
+      <button onclick="showTab('memory', this)">Hafıza Kartları</button>
     </div>
 
-    <section id="click" class="panel active">
-      <h2>10 Saniye Tıklama</h2>
+    <section id="clicker" class="panel active">
+      <h2>Mega Clicker (Sınırsız)</h2>
       <div class="stats">
-        <div>Süre: <span id="timeLeft">10.0</span>s</div>
-        <div>Skor: <span id="clicks">0</span></div>
-        <div>En İyi: <span id="bestClick">0</span></div>
+        <div>Puan: <span id="cScore">0</span></div>
+        <div>Tık Gücü: +<span id="cPower">1</span></div>
+        <div>Combo: x<span id="cCombo">1</span></div>
+        <div>Oto/sn: <span id="cAuto">0</span></div>
       </div>
-      <button class="big-btn" id="clickBtn" onclick="handleClick()">Başla / Tıkla</button>
+      <button class="click-arena" onclick="tapClicker()">
+        <span>DOKUN &amp; KAZAN</span>
+        <small id="cGainText" style="font-size:14px;opacity:.9;">+1 ★</small>
+      </button>
+      <div class="shop">
+        <div class="shop-card">
+          <strong>Güçlü Tık (Sv. <span id="lvlPower">1</span>)</strong>
+          <span>Her dokunuşta temel gücü artırır.</span>
+          <button id="btnPower" onclick="buyPower()">Al — <span id="costPower">25</span> ★</button>
+        </div>
+        <div class="shop-card">
+          <strong>Oto Tık (Sv. <span id="lvlAuto">0</span>)</strong>
+          <span>Her saniye otomatik puan kazandırır.</span>
+          <button id="btnAuto" onclick="buyAuto()">Al — <span id="costAuto">50</span> ★</button>
+        </div>
+      </div>
+      <p class="muted-note">Hızlı dokundukça Combo çarpanı 5x'e kadar çıkar. Tüm ilerleme tarayıcıda saklanır.</p>
     </section>
 
     <section id="reflex" class="panel">
       <h2>Hızlı Refleks</h2>
-      <p style="margin-bottom:14px;">Yeşil olunca hemen dokun!</p>
+      <p class="sub" style="margin-bottom:12px;">Yeşil olunca dokun! Başarılı her tur +15 ★ verir.</p>
       <div id="reflexBox" class="reflex-box" onclick="handleReflex()">Başlamak için dokun</div>
       <div class="stats">
-        <div>Son Süre: <span id="reflexMs">-</span></div>
+        <div>Son: <span id="reflexMs">-</span></div>
         <div>En İyi: <span id="bestReflex">-</span></div>
       </div>
+    </section>
+
+    <section id="target" class="panel">
+      <h2>Sayı Yakala (30 sn)</h2>
+      <div class="stats">
+        <div>Süre: <span id="tLeft">30</span>s</div>
+        <div>Skor: <span id="tScore">0</span></div>
+        <div>Rekor: <span id="tBest">0</span></div>
+      </div>
+      <button onclick="startTarget()" id="tStartBtn">Oyunu Başlat</button>
+      <div class="target-arena" id="targetArena"></div>
+    </section>
+
+    <section id="memory" class="panel">
+      <h2>Hafıza Kartları</h2>
+      <div class="stats">
+        <div>Hamle: <span id="mMoves">0</span></div>
+        <div>Eşleşen: <span id="mMatched">0</span>/8</div>
+        <div>Ödül: +60 ★</div>
+      </div>
+      <button onclick="initMemory()">Yeni Desteyi Karıştır</button>
+      <div class="memory-grid" id="memoryGrid"></div>
     </section>
   </div>
 
   <script>
+    const state = {
+      wallet: Number(localStorage.getItem('bf_wallet') || 0),
+      cScore: Number(localStorage.getItem('bf_cScore') || 0),
+      lvlPower: Number(localStorage.getItem('bf_lvlPower') || 1),
+      lvlAuto: Number(localStorage.getItem('bf_lvlAuto') || 0),
+      bestReflex: Number(localStorage.getItem('bf_bestReflex') || 0),
+      tBest: Number(localStorage.getItem('bf_tBest') || 0)
+    };
+    let combo = 1, comboDecay = null;
+
+    function saveState() {
+      localStorage.setItem('bf_wallet', state.wallet);
+      localStorage.setItem('bf_cScore', state.cScore);
+      localStorage.setItem('bf_lvlPower', state.lvlPower);
+      localStorage.setItem('bf_lvlAuto', state.lvlAuto);
+      localStorage.setItem('bf_bestReflex', state.bestReflex);
+      localStorage.setItem('bf_tBest', state.tBest);
+    }
+    function costPower() { return Math.round(25 * Math.pow(1.45, state.lvlPower - 1)); }
+    function costAuto() { return Math.round(50 * Math.pow(1.5, state.lvlAuto)); }
+
+    function renderHUD() {
+      document.getElementById('wallet').textContent = state.wallet;
+      document.getElementById('cScore').textContent = state.cScore;
+      document.getElementById('cPower').textContent = state.lvlPower;
+      document.getElementById('cCombo').textContent = combo;
+      document.getElementById('cAuto').textContent = state.lvlAuto * 2;
+      document.getElementById('lvlPower').textContent = state.lvlPower;
+      document.getElementById('lvlAuto').textContent = state.lvlAuto;
+      const cp = costPower(), ca = costAuto();
+      document.getElementById('costPower').textContent = cp;
+      document.getElementById('costAuto').textContent = ca;
+      document.getElementById('btnPower').disabled = state.wallet < cp;
+      document.getElementById('btnAuto').disabled = state.wallet < ca;
+      document.getElementById('cGainText').textContent = `+${state.lvlPower * combo} ★`;
+      if (state.bestReflex) document.getElementById('bestReflex').textContent = state.bestReflex + ' ms';
+      document.getElementById('tBest').textContent = state.tBest;
+    }
+
     function showTab(id, btn) {
       document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
       document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
@@ -65,68 +295,168 @@
       btn.classList.add('active');
     }
 
-    let running = false, score = 0, bestClick = Number(localStorage.getItem('bestClick') || 0), timer = null;
-    document.getElementById('bestClick').textContent = bestClick;
-
-    function handleClick() {
-      if (!running) {
-        running = true;
-        score = 0;
-        document.getElementById('clicks').textContent = 0;
-        const start = Date.now();
-        timer = setInterval(() => {
-          const left = Math.max(0, 10 - (Date.now() - start) / 1000);
-          document.getElementById('timeLeft').textContent = left.toFixed(1);
-          if (left <= 0) {
-            clearInterval(timer);
-            running = false;
-            if (score > bestClick) {
-              bestClick = score;
-              localStorage.setItem('bestClick', bestClick);
-              document.getElementById('bestClick').textContent = bestClick;
-            }
-            document.getElementById('clickBtn').textContent = 'Tekrar Oyna';
-          }
-        }, 100);
-      }
-      score++;
-      document.getElementById('clicks').textContent = score;
-      document.getElementById('clickBtn').textContent = 'Tıkla!';
+    function tapClicker() {
+      const gain = state.lvlPower * combo;
+      state.cScore += gain;
+      state.wallet += gain;
+      combo = Math.min(5, combo + 1);
+      clearTimeout(comboDecay);
+      comboDecay = setTimeout(() => { combo = 1; renderHUD(); }, 900);
+      saveState();
+      renderHUD();
     }
 
-    let reflexState = 'idle', reflexStart = 0, reflexTimer = null, bestReflex = Number(localStorage.getItem('bestReflex') || 0);
-    if (bestReflex) document.getElementById('bestReflex').textContent = bestReflex + ' ms';
+    function buyPower() {
+      const c = costPower();
+      if (state.wallet < c) return;
+      state.wallet -= c;
+      state.lvlPower += 1;
+      saveState();
+      renderHUD();
+    }
 
+    function buyAuto() {
+      const c = costAuto();
+      if (state.wallet < c) return;
+      state.wallet -= c;
+      state.lvlAuto += 1;
+      saveState();
+      renderHUD();
+    }
+
+    setInterval(() => {
+      if (state.lvlAuto > 0) {
+        const gain = state.lvlAuto * 2;
+        state.cScore += gain;
+        state.wallet += gain;
+        saveState();
+        renderHUD();
+      }
+    }, 1000);
+
+    let rState = 'idle', rStart = 0, rTimer = null;
     function handleReflex() {
       const box = document.getElementById('reflexBox');
-      if (reflexState === 'idle' || reflexState === 'done') {
-        reflexState = 'wait';
+      if (rState === 'idle' || rState === 'done') {
+        rState = 'wait';
         box.className = 'reflex-box wait';
         box.textContent = 'Yeşili bekle...';
-        reflexTimer = setTimeout(() => {
-          reflexState = 'ready';
-          reflexStart = Date.now();
+        rTimer = setTimeout(() => {
+          rState = 'ready';
+          rStart = Date.now();
           box.className = 'reflex-box ready';
           box.textContent = 'ŞİMDİ DOKUN!';
-        }, 1200 + Math.random() * 2300);
-      } else if (reflexState === 'wait') {
-        clearTimeout(reflexTimer);
-        reflexState = 'idle';
+        }, 1000 + Math.random() * 2200);
+      } else if (rState === 'wait') {
+        clearTimeout(rTimer);
+        rState = 'idle';
         box.className = 'reflex-box';
-        box.textContent = 'Çok erken! Tekrar dene';
-      } else if (reflexState === 'ready') {
-        const ms = Date.now() - reflexStart;
-        reflexState = 'done';
+        box.textContent = 'Erken bastın! Tekrar dene';
+      } else {
+        const ms = Date.now() - rStart;
+        rState = 'done';
         box.className = 'reflex-box';
-        box.textContent = ms + ' ms — Tekrar oyna';
+        box.textContent = `${ms} ms (+15 ★) — Tekrar oyna`;
         document.getElementById('reflexMs').textContent = ms + ' ms';
-        if (!bestReflex || ms < bestReflex) {
-          bestReflex = ms;
-          localStorage.setItem('bestReflex', bestReflex);
-          document.getElementById('bestReflex').textContent = bestReflex + ' ms';
+        if (!state.bestReflex || ms < state.bestReflex) state.bestReflex = ms;
+        state.wallet += 15;
+        saveState();
+        renderHUD();
+      }
+    }
+
+    let tTimer = null, tSpawn = null, tScore = 0, tLeft = 30;
+    function startTarget() {
+      clearInterval(tTimer);
+      clearInterval(tSpawn);
+      tScore = 0; tLeft = 30;
+      document.getElementById('tScore').textContent = 0;
+      document.getElementById('tLeft').textContent = 30;
+      const arena = document.getElementById('targetArena');
+      arena.innerHTML = '';
+      spawnTarget();
+      tSpawn = setInterval(spawnTarget, 750);
+      tTimer = setInterval(() => {
+        tLeft--;
+        document.getElementById('tLeft').textContent = tLeft;
+        if (tLeft <= 0) {
+          clearInterval(tTimer);
+          clearInterval(tSpawn);
+          arena.innerHTML = '';
+          state.wallet += tScore * 2;
+          if (tScore > state.tBest) state.tBest = tScore;
+          saveState();
+          renderHUD();
+        }
+      }, 1000);
+    }
+    function spawnTarget() {
+      const arena = document.getElementById('targetArena');
+      const btn = document.createElement('button');
+      btn.className = 'target-btn';
+      btn.textContent = '+1';
+      btn.style.left = Math.random() * Math.max(10, arena.clientWidth - 74) + 'px';
+      btn.style.top = Math.random() * Math.max(10, arena.clientHeight - 74) + 'px';
+      btn.onclick = () => {
+        tScore++;
+        document.getElementById('tScore').textContent = tScore;
+        btn.remove();
+      };
+      arena.appendChild(btn);
+      setTimeout(() => btn.remove(), 1400);
+    }
+
+    const icons = ['🚀','⚡','🎯','🔥','💎','🍕','🎮','🍀'];
+    let deck = [], flipped = [], matchedCount = 0, moves = 0, lockMem = false, memRewarded = false;
+    function initMemory() {
+      deck = [...icons, ...icons].sort(() => Math.random() - 0.5);
+      flipped = []; matchedCount = 0; moves = 0; lockMem = false; memRewarded = false;
+      document.getElementById('mMoves').textContent = 0;
+      document.getElementById('mMatched').textContent = 0;
+      const grid = document.getElementById('memoryGrid');
+      grid.innerHTML = '';
+      deck.forEach((sym, i) => {
+        const card = document.createElement('button');
+        card.className = 'mem-card';
+        card.textContent = '?';
+        card.onclick = () => flipCard(card, sym, i);
+        grid.appendChild(card);
+      });
+    }
+    function flipCard(card, sym, i) {
+      if (lockMem || card.classList.contains('open') || card.classList.contains('matched')) return;
+      card.classList.add('open');
+      card.textContent = sym;
+      flipped.push({ card, sym, i });
+      if (flipped.length === 2) {
+        moves++;
+        document.getElementById('mMoves').textContent = moves;
+        const [a, b] = flipped;
+        flipped = [];
+        if (a.sym === b.sym && a.i !== b.i) {
+          a.card.classList.add('matched');
+          b.card.classList.add('matched');
+          matchedCount++;
+          document.getElementById('mMatched').textContent = matchedCount;
+          if (matchedCount === 8 && !memRewarded) {
+            memRewarded = true;
+            state.wallet += 60;
+            saveState();
+            renderHUD();
+          }
+        } else {
+          lockMem = true;
+          setTimeout(() => {
+            a.card.classList.remove('open'); a.card.textContent = '?';
+            b.card.classList.remove('open'); b.card.textContent = '?';
+            lockMem = false;
+          }, 650);
         }
       }
     }
+
+    initMemory();
+    renderHUD();
   </script>
 </body>
 </html>
