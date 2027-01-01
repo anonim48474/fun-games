@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
 <title>fun.games — 54 Oyun</title>
 <style>
-  :root{--glass:rgba(255,255,255,.82);--ink:#0f172a;--line:rgba(255,255,255,.65);--accent:#0b69d8}
+  :root{--glass:rgba(255,255,255,.86);--ink:#0f172a;--line:rgba(255,255,255,.72);--accent:#0b69d8}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   body{
     margin:0;min-height:100dvh;color:var(--ink);font-family:system-ui,-apple-system,sans-serif;
@@ -15,7 +15,7 @@
       radial-gradient(circle at 52% 22%,rgba(255,255,255,.65) 0%,transparent 24%),
       linear-gradient(180deg,#0858c7 0%,#2b92f0 48%,#bfe7ff 100%) fixed;
   }
-  .wrap{max-width:1080px;margin:0 auto;padding:14px}
+  .wrap{max-width:1120px;margin:0 auto;padding:14px}
   .top{
     display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;
     background:var(--glass);backdrop-filter:blur(12px);border:1px solid var(--line);
@@ -26,22 +26,25 @@
   .cats{display:flex;gap:6px;flex-wrap:wrap}
   .chip{border:1px solid rgba(15,23,42,.12);background:#fff;border-radius:999px;padding:7px 12px;font-weight:700;cursor:pointer}
   .chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:12px;margin-top:14px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:12px;margin-top:14px}
   .card{
     background:var(--glass);backdrop-filter:blur(10px);border:1px solid var(--line);
-    border-radius:18px;padding:14px;text-align:left;cursor:pointer;box-shadow:0 10px 24px rgba(8,40,90,.12)
+    border-radius:18px;padding:10px;text-align:left;cursor:pointer;box-shadow:0 10px 24px rgba(8,40,90,.12);overflow:hidden
   }
+  .thumb{width:100%;height:88px;border-radius:12px;display:block;margin-bottom:8px}
   .card .tag{font-size:11px;font-weight:800;color:var(--accent);text-transform:uppercase}
-  .card .name{font-size:16px;font-weight:800;margin:4px 0 2px}
+  .card .name{font-size:16px;font-weight:800;margin:2px 0}
   .card .sub{font-size:12px;opacity:.75}
   .stage{margin-top:14px;background:var(--glass);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:20px;padding:14px}
-  .hud{display:flex;justify-content:space-between;align-items:center;font-weight:900;margin-bottom:8px}
-  canvas{width:100%;max-height:58dvh;border-radius:14px;background:rgba(255,255,255,.35);display:block}
+  .hud{display:flex;justify-content:space-between;align-items:center;font-weight:900;margin-bottom:8px;gap:8px;flex-wrap:wrap}
+  canvas{width:100%;max-height:58dvh;border-radius:14px;background:rgba(255,255,255,.45);display:block;touch-action:none}
   .pads{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
   .pad{padding:16px 8px;border-radius:14px;border:0;font-weight:900;font-size:15px;color:#fff;touch-action:none}
   .pad[data-p="1"]{background:#1d4ed8}.pad[data-p="2"]{background:#db2777}
-  .mini{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center;padding:20px 8px}
-  .bigBtn{padding:16px 28px;border-radius:18px;border:0;background:var(--accent);color:#fff;font-size:20px;font-weight:900;cursor:pointer}
+  .mini{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center;padding:14px 8px 4px}
+  .bigBtn{padding:14px 24px;border-radius:16px;border:0;background:var(--accent);color:#fff;font-size:17px;font-weight:900;cursor:pointer}
+  .board2048{display:grid;grid-template-columns:repeat(4,72px);gap:8px;justify-content:center;padding:12px}
+  .tile{width:72px;height:72px;border-radius:12px;display:grid;place-items:center;font-weight:900;font-size:22px;background:#e2e8f0}
 </style>
 </head>
 <body>
@@ -77,14 +80,45 @@ const NAMES = [
 ];
 const GAMES = [
   ...SPORTS.map(([mode,name,sub])=>({cat:"2P Spor",name,sub,mode})),
-  ...NAMES.map(([cat,name],i)=>({cat,name,sub:"Tek tıkla oyna",idx:i}))
+  ...NAMES.map(([cat,name])=>({cat,name,sub:cat==="2P Spor"?"2P Sahne":"Görüntülü Mini Oyun"}))
 ];
 const CATS = ["Tümü","2P Spor","Refleks","Bulmaca","Sim","Parti"];
+const THEMES = {
+  "2P Spor": ["#1d4ed8","#db2777","#22c55e","🏟️"],
+  "Refleks": ["#0284c7","#f97316","#facc15","⚡"],
+  "Bulmaca": ["#7c3aed","#ec4899","#38bdf8","🧩"],
+  "Sim": ["#059669","#eab308","#34d399","🏗️"],
+  "Parti": ["#dc2626","#f59e0b","#fde047","🎉"]
+};
+const SPECIAL_ART = {
+  "Basketbol 2P": ["#ea580c","#fed7aa","#fff","🏀"],
+  "Futbol 2P": ["#16a34a","#bbf7d0","#fff","⚽"],
+  "Beyzbol 2P": ["#0369a1","#bae6fd","#fff","⚾"],
+  "Penaltı 2P": ["#15803d","#dcfce7","#fff","🥅"],
+  "İp Atlama": ["#0284c7","#e0f2fe","#0f172a","🪢"],
+  "Zikzak Koşu": ["#2563eb","#dbeafe","#fff","📐"],
+  "2048 Mini": ["#d97706","#fef3c7","#fff","🔢"]
+};
 let activeCat = "Tümü", raf = 0;
 
 const catsEl = document.getElementById("cats");
 const viewEl = document.getElementById("view");
 const qEl = document.getElementById("q");
+
+function thumbSvg(g, idx){
+  const [c1,c2,fg,emo] = SPECIAL_ART[g.name] || THEMES[g.cat] || ["#0b69d8","#e0f2fe","#fff","🎮"];
+  const hue = (idx * 37) % 360;
+  return `<svg class="thumb" viewBox="0 0 240 100" xmlns="http://www.w3.org/2000/svg">
+    <defs><linearGradient id="g${idx}" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/>
+    </linearGradient></defs>
+    <rect width="240" height="100" rx="12" fill="url(#g${idx})"/>
+    <circle cx="${45 + (idx%4)*48}" cy="24" r="34" fill="hsla(${hue},90%,75%,.25)"/>
+    <rect x="0" y="74" width="240" height="26" fill="rgba(15,23,42,.18)"/>
+    <text x="120" y="57" text-anchor="middle" font-size="34">${emo}</text>
+    <text x="14" y="92" fill="${fg}" font-size="11" font-weight="800" font-family="system-ui">${g.cat}</text>
+  </svg>`;
+}
 
 function renderCats(){
   catsEl.innerHTML = CATS.map(c=>`<button class="chip ${c===activeCat?"on":""}" data-c="${c}">${c}</button>`).join("");
@@ -95,82 +129,205 @@ function renderGrid(){
   cancelAnimationFrame(raf);
   const term = qEl.value.trim().toLowerCase();
   const list = GAMES.filter(g=>(activeCat==="Tümü"||g.cat===activeCat)&&(!term||g.name.toLowerCase().includes(term)));
-  viewEl.innerHTML = `<div class="grid">${list.map(g=>`
-    <button class="card" data-i="${GAMES.indexOf(g)}">
+  viewEl.innerHTML = `<div class="grid">${list.map(g=>{
+    const gi = GAMES.indexOf(g);
+    return `<button class="card" data-i="${gi}">
+      ${thumbSvg(g,gi)}
       <div class="tag">${g.cat}</div>
       <div class="name">${g.name}</div>
       <div class="sub">${g.sub}</div>
-    </button>`).join("")}</div>`;
+    </button>`;
+  }).join("")}</div>`;
   viewEl.querySelectorAll(".card").forEach(el=>el.onclick=()=>openGame(GAMES[+el.dataset.i]));
 }
 
-function openGame(g){
+function openGame(g, idx=0){
   cancelAnimationFrame(raf);
   if(g.mode) return openSport(g.mode,g.name);
   if(g.name === "İp Atlama") return openJumpRope();
-  let score = 0;
+  if(g.name === "Penaltı 2P") return openPenalty2P();
+  if(g.name === "Zikzak Koşu") return openZigZag();
+  if(g.name === "2048 Mini") return open2048();
+
+  const [c1,, ,emo] = THEMES[g.cat] || ["#0b69d8","#e0f2fe","#fff","🎮"];
+  let score = 0, t = 0;
   viewEl.innerHTML = `<div class="stage">
-    <div class="hud"><span>${g.name}</span><span id="sc">Skor: 0</span></div>
-    <div class="mini"><button class="bigBtn" id="tapBtn">BAS / SKOR AL</button></div>
+    <div class="hud"><span>${emo} ${g.name}</span><span id="sc">Skor: 0</span></div>
+    <canvas id="c" width="900" height="360"></canvas>
+    <div class="mini"><button class="bigBtn" id="hitBtn">HEDEFİ VUR</button></div>
   </div>`;
-  document.getElementById("tapBtn").onclick=()=>{score+=10;document.getElementById("sc").textContent="Skor: "+score;};
+  const c = document.getElementById("c"), ctx = c.getContext("2d");
+  const items = Array.from({length:5},(_,i)=>({x:140+i*150,y:170,r:34,hit:false}));
+
+  const scoreHit = it=>{
+    if(it.hit) return;
+    it.hit = true; score += 10;
+    document.getElementById("sc").textContent = "Skor: "+score;
+    if(items.every(x=>x.hit)) setTimeout(()=>items.forEach(x=>{x.hit=false;x.y=80+Math.random()*200;}),260);
+  };
+
+  c.onpointerdown = e=>{
+    const r = c.getBoundingClientRect();
+    const x = (e.clientX-r.left)*(900/r.width), y = (e.clientY-r.top)*(360/r.height);
+    items.forEach(it=>{ if(Math.hypot(x-it.x,y-it.y) < it.r+20) scoreHit(it); });
+  };
+  document.getElementById("hitBtn").onclick = ()=>scoreHit(items.find(x=>!x.hit)||items[0]);
+
+  const step = ()=>{
+    t += 0.04;
+    ctx.clearRect(0,0,900,360);
+    ctx.fillStyle = "rgba(255,255,255,.32)";
+    ctx.fillRect(0,285,900,75);
+    items.forEach((it,i)=>{
+      const py = it.y + Math.sin(t + i)*18;
+      ctx.fillStyle = it.hit ? "#22c55e" : c1;
+      ctx.beginPath(); ctx.arc(it.x,py,it.r,0,7); ctx.fill();
+      ctx.lineWidth = 4; ctx.strokeStyle = "#fff"; ctx.stroke();
+      ctx.font = "32px system-ui"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(it.hit ? "✓" : emo, it.x, py+1);
+    });
+    raf = requestAnimationFrame(step);
+  };
+  raf = requestAnimationFrame(step);
 }
 
 function openJumpRope(){
   viewEl.innerHTML = `<div class="stage">
-    <div class="hud"><span>İp Atlama</span><span id="sc">Skor: 0</span></div>
+    <div class="hud"><span>🪢 İp Atlama</span><span id="sc">Skor: 0</span></div>
     <canvas id="c" width="900" height="420"></canvas>
     <div class="mini"><button class="bigBtn" id="jumpBtn">ZIPLA</button></div>
   </div>`;
   const c = document.getElementById("c"), ctx = c.getContext("2d");
   let score = 0, y = 310, vy = 0, angle = 0, passed = false, hitTimer = 0;
-  const jump = () => { if(y >= 309) vy = -13.5; };
+  const jump = ()=>{ if(y >= 309) vy = -13.5; };
   document.getElementById("jumpBtn").onpointerdown = jump;
-  window.onkeydown = e => { if(e.code === "Space" || e.code === "ArrowUp") jump(); };
-
-  const step = () => {
-    vy += 0.72;
-    y += vy;
-    if(y > 310){ y = 310; vy = 0; }
-
+  window.onkeydown = e=>{ if(e.code==="Space"||e.code==="ArrowUp") jump(); };
+  const step = ()=>{
+    vy += 0.72; y += vy; if(y > 310){ y = 310; vy = 0; }
     angle += 0.065;
-    const ropeY = 310 + Math.sin(angle) * 115;
-    const ropeFront = Math.cos(angle) > 0;
-
+    const ropeY = 310 + Math.sin(angle)*115, ropeFront = Math.cos(angle) > 0;
     if(ropeFront && !passed && Math.sin(angle) > 0.85){
       passed = true;
-      if(y < 285){ score += 1; document.getElementById("sc").textContent = "Skor: " + score; }
-      else { hitTimer = 18; score = Math.max(0, score - 1); document.getElementById("sc").textContent = "Skor: " + score; }
+      if(y < 285) score += 1; else { hitTimer = 18; score = Math.max(0,score-1); }
+      document.getElementById("sc").textContent = "Skor: "+score;
     }
     if(!ropeFront) passed = false;
     if(hitTimer > 0) hitTimer--;
-
-    ctx.clearRect(0, 0, 900, 420);
-    ctx.fillStyle = "rgba(34,197,94,0.8)";
-    ctx.fillRect(0, 340, 900, 80);
-
-    const drawRope = () => {
-      ctx.strokeStyle = hitTimer > 0 ? "#ef4444" : "#111827";
-      ctx.lineWidth = 6;
-      ctx.beginPath();
-      ctx.moveTo(190, 220);
-      ctx.quadraticCurveTo(450, ropeY, 710, 220);
-      ctx.stroke();
+    ctx.clearRect(0,0,900,420);
+    ctx.fillStyle = "rgba(34,197,94,.8)"; ctx.fillRect(0,340,900,80);
+    const drawRope = ()=>{
+      ctx.strokeStyle = hitTimer>0 ? "#ef4444" : "#111827"; ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.moveTo(190,220); ctx.quadraticCurveTo(450,ropeY,710,220); ctx.stroke();
     };
     if(!ropeFront) drawRope();
-
-    ctx.strokeStyle = "#0f172a";
-    ctx.fillStyle = "#1d4ed8";
-    ctx.lineWidth = 7;
-    ctx.beginPath(); ctx.arc(450, y - 78, 22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(450, y - 56); ctx.lineTo(450, y - 8); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(450, y - 8); ctx.lineTo(422, y + 30); ctx.moveTo(450, y - 8); ctx.lineTo(478, y + 30); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(450, y - 42); ctx.lineTo(190, 220); ctx.moveTo(450, y - 42); ctx.lineTo(710, 220); ctx.stroke();
-
+    ctx.strokeStyle="#0f172a"; ctx.fillStyle="#1d4ed8"; ctx.lineWidth=7;
+    ctx.beginPath(); ctx.arc(450,y-78,22,0,7); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(450,y-56); ctx.lineTo(450,y-8); ctx.moveTo(450,y-8); ctx.lineTo(422,y+30);
+    ctx.moveTo(450,y-8); ctx.lineTo(478,y+30); ctx.moveTo(450,y-42); ctx.lineTo(190,220);
+    ctx.moveTo(450,y-42); ctx.lineTo(710,220); ctx.stroke();
     if(ropeFront) drawRope();
     raf = requestAnimationFrame(step);
   };
   raf = requestAnimationFrame(step);
+}
+
+function openPenalty2P(){
+  viewEl.innerHTML = `<div class="stage">
+    <div class="hud"><span id="p1">P1: 0</span><span>🥅 Penaltı 2P</span><span id="p2">P2: 0</span></div>
+    <canvas id="c" width="900" height="400"></canvas>
+    <div class="pads">
+      <button class="pad" data-p="1" data-d="left">P1 Sol</button>
+      <button class="pad" data-p="1" data-d="right">P1 Sağ</button>
+      <button class="pad" data-p="2" data-d="left">Kaleci Sol</button>
+      <button class="pad" data-p="2" data-d="right">Kaleci Sağ</button>
+    </div>
+  </div>`;
+  const c = document.getElementById("c"), ctx = c.getContext("2d");
+  let s1=0, s2=0, keeperX=450, ball={x:450,y:340,vx:0,vy:0,active:false};
+  const shoot = dir=>{
+    if(ball.active) return;
+    ball = {x:450,y:340,vx:dir==="left"?-6.5:6.5,vy:-8.5,active:true};
+  };
+  document.querySelectorAll(".pad").forEach(btn=>{
+    const p=btn.dataset.p, d=btn.dataset.d;
+    btn.onclick = ()=>{
+      if(p==="1") shoot(d);
+      else keeperX = Math.max(250,Math.min(650,keeperX+(d==="left"?-70:70)));
+    };
+  });
+  const step = ()=>{
+    if(ball.active){
+      ball.x += ball.vx; ball.y += ball.vy;
+      if(ball.y < 120){
+        if(Math.abs(ball.x-keeperX) < 55) s2++; else s1++;
+        ball.active = false; ball.x = 450; ball.y = 340;
+      }
+    }
+    ctx.clearRect(0,0,900,400);
+    ctx.fillStyle="rgba(34,197,94,.85)"; ctx.fillRect(0,0,900,400);
+    ctx.strokeStyle="#fff"; ctx.lineWidth=6; ctx.strokeRect(230,60,440,80);
+    ctx.fillStyle="#db2777"; ctx.fillRect(keeperX-45,95,90,26);
+    ctx.fillStyle="#fff"; ctx.beginPath(); ctx.arc(ball.x,ball.y,15,0,7); ctx.fill();
+    document.getElementById("p1").textContent="P1: "+s1;
+    document.getElementById("p2").textContent="P2: "+s2;
+    raf = requestAnimationFrame(step);
+  };
+  raf = requestAnimationFrame(step);
+}
+
+function openZigZag(){
+  viewEl.innerHTML = `<div class="stage">
+    <div class="hud"><span>📐 Zikzak Koşu</span><span id="sc">Skor: 0</span></div>
+    <canvas id="c" width="900" height="400"></canvas>
+    <div class="mini"><button class="bigBtn" id="turnBtn">YÖN DEĞİŞTİR</button></div>
+  </div>`;
+  const c = document.getElementById("c"), ctx = c.getContext("2d");
+  let x=450, y=320, dir=1, score=0;
+  const flip = ()=>{ dir *= -1; };
+  document.getElementById("turnBtn").onpointerdown = flip;
+  c.onpointerdown = flip;
+  const step = ()=>{
+    x += dir*4.5;
+    if(x<120||x>780){ dir*=-1; score=Math.max(0,score-1); }
+    score += 0.1;
+    ctx.clearRect(0,0,900,400);
+    ctx.strokeStyle="rgba(255,255,255,.75)"; ctx.lineWidth=70;
+    ctx.beginPath(); ctx.moveTo(450,400); ctx.lineTo(x,y); ctx.stroke();
+    ctx.fillStyle="#0b69d8"; ctx.beginPath(); ctx.arc(x,y,22,0,7); ctx.fill();
+    document.getElementById("sc").textContent="Skor: "+Math.floor(score);
+    raf = requestAnimationFrame(step);
+  };
+  raf = requestAnimationFrame(step);
+}
+
+function open2048(){
+  let board = [2,0,0,0, 0,2,0,0, 0,0,0,0, 0,0,0,0], score = 0;
+  const spawn = ()=>{ const empty = board.map((v,i)=>v?null:i).filter(v=>v!==null); if(empty.length) board[empty[Math.floor(Math.random()*empty.length)]]=2; };
+  const slide = dir=>{
+    const next = Array(16).fill(0);
+    for(let r=0;r<4;r++){
+      let row = [0,1,2,3].map(c=>board[r*4+c]).filter(Boolean);
+      if(dir==="R") row.reverse();
+      for(let i=0;i<row.length-1;i++) if(row[i]===row[i+1]){ row[i]*=2; score+=row[i]; row[i+1]=0; }
+      row = row.filter(Boolean); while(row.length<4) row.push(0);
+      if(dir==="R") row.reverse();
+      row.forEach((v,c)=>next[r*4+c]=v);
+    }
+    board = next; spawn(); render();
+  };
+  const render = ()=>{
+    viewEl.innerHTML = `<div class="stage">
+      <div class="hud"><span>🔢 2048 Mini</span><span>Skor: ${score}</span></div>
+      <div class="board2048">${board.map(v=>`<div class="tile">${v||""}</div>`).join("")}</div>
+      <div class="mini">
+        <button class="bigBtn" id="L">Sol</button>
+        <button class="bigBtn" id="R">Sağ</button>
+      </div>
+    </div>`;
+    document.getElementById("L").onclick=()=>slide("L");
+    document.getElementById("R").onclick=()=>slide("R");
+  };
+  render();
 }
 
 function openSport(mode,title){
